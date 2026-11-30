@@ -55,8 +55,9 @@ class CurriculaApiController extends Controller
             ->join('organization_types', 'organization_types.id', '=', 'curricula.organization_type_id')
             ->join('terminal_objectives', 'terminal_objectives.curriculum_id', '=', 'curricula.id')
             ->join('enabling_objectives', 'enabling_objectives.terminal_objective_id', '=', 'terminal_objectives.id')
+            ->where('type_id', 1) // globally accessible
+            ->whereNot('archived', 1)
             ->whereNotIn('curricula.id', $blacklist)
-            ->where('type_id', 1)
             ->where(function($query) use ($timestamp) {
                 $query->whereDate('curricula.updated_at', '>=', $timestamp)
                     ->orWhereDate('terminal_objectives.updated_at', '>=', $timestamp)

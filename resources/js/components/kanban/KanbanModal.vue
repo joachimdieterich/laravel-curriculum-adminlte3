@@ -1,5 +1,6 @@
 <template>
     <Modal
+        ref="modal"
         model="kanban"
         modalName="kanban-modal"
         :form="form"
@@ -9,6 +10,9 @@
         :show-display-section="true"
         :show-medium-field="true"
         :show-permission-section="true"
+        :intercept-save="true"
+        @opened="preProcessing()"
+        @save="postProcessing()"
     >
         <template #general-extended>
             <TagMultiselect
@@ -39,8 +43,8 @@
             <Switch
                 id="kanban-only-edit-owned-items"
                 class="mb-2"
-                label="global.kanban.only_edit_owned_items"
-                v-model="form.only_edit_owned_items"
+                label="global.kanban.allow_edit_unowned_items"
+                v-model="form.allow_edit_unowned_items"
             />
 
             <Switch
@@ -82,19 +86,31 @@ export default {
             component_id: this.$.uid,
             form: new Form({
                 id: null,
-                title:  '',
-                description:  '',
+                title: '',
+                description: '',
                 owner_id: null,
                 color:'#27AF60',
                 medium_id: null,
                 commentable: true,
                 auto_refresh: false,
-                only_edit_owned_items: false,
+                allow_edit_unowned_items: true, // replaces 'only_edit_owned_items' to match shown translation
+                only_edit_owned_items: false, // actual value that gets sent to backend
                 collapse_items: false,
                 allow_copy: true,
                 tags: [],
             }),
         }
+    },
+    methods: {
+        preProcessing() {
+            this.form.allow_edit_unowned_items = !this.form.only_edit_owned_items;
+        },
+        postProcessing() {
+            this.form.only_edit_owned_items = !this.form.allow_edit_unowned_items;
+
+            if (this.form.id) this.$refs.modal.update();
+            else this.$refs.modal.add();
+        },
     },
 }
 </script>

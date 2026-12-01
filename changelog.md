@@ -1,3 +1,18 @@
+## 2.1.2 (2026-12-01)
+- replaced dropdown-menus in IndexWidget with its own component
+- Home: removed grade-title from groups
+- KanbanModal: flipped logic and translation of 'only_edit_owned_items'
+- KanbanStatus: fixed error when status gets updated too many times
+- KanbanStatusModal: fixed movable/locked setting not working
+- VideoconferenceModal: fixed 'askModerator'-switch
+- SubscribeModal: fixed problems with creating group-subscriptions for certain models
+- fixed UI-bug of favourite-filter if no favourite-tag exists for the user
+- fixed initial active TabList-entry if no favoured items exist
+- fixed setting group-subscriptions in group-view
+- EnablingObjectiveModal: disabled save-button if title is empty
+- TerminalObjectiveModal: disabled save-button if objective_type_id is empty
+- Telescope: added conditions to remove noise
+
 ## 2.1.1 (2026-11-23)
 - changed 'lockSettingsLockOnJoin' in bbb-config to true
 - Modal: fixed multiple-media not working

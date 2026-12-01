@@ -64,7 +64,7 @@
                             { icon: 'fa-unlink', label: 'global.videoconference.expel', callback: () => confirmItemDelete(videoconference), class: 'text-danger', subscribable: true },
                         ]"
                         :subscribable="subscribable"
-                        :color="videoconference.color"
+                        :color="videoconference.bannerColor"
                     >
                         <template #hide>
                             <Hide v-if="filter === 'shared_with_me' || filter === 'all' || filter === 'hidden'"

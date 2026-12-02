@@ -7,12 +7,13 @@
                  class="px-3"
                  model="videoconference"
                  :tabs="[
-                    { icon: 'fa-heart', label: 'global.tag.favourite.plural', filter: 'favourite' },
-                    { icon: 'fa-video', label: ['global.all', 'global.videoconference.title'], filter: 'all' },
-                    { icon: 'fa-user', label: ['global.my', 'global.videoconference.title'], filter: 'owner', permission: 'videoconference_create' },
-                    { icon: 'fa-paper-plane', label: 'global.shared_by_me', filter: 'shared_by_me', permission: 'videoconference_create' },
-                    { icon: 'fa-share-nodes', label: 'global.shared_with_me', filter: 'shared_with_me' },
-                    { icon: 'fa-eye-slash', label: 'global.tag.hidden.singular', filter: 'hidden' },
+                     { icon: 'fa-heart', label: 'global.tag.favourite.plural', filter: 'favourite' },
+                     { icon: 'fa-video', label: ['global.all', 'global.videoconference.title'], filter: 'all' },
+                     { icon: 'fa-user', label: ['global.my', 'global.videoconference.title'], filter: 'owner', permission: 'videoconference_create' },
+                     { icon: 'fa-paper-plane', label: 'global.shared_by_me', filter: 'shared_by_me', permission: 'videoconference_create' },
+                     { icon: 'fa-share-nodes', label: 'global.shared_with_me', filter: 'shared_with_me' },
+                     { icon: 'fa-eye-slash', label: 'global.tag.hidden.singular', filter: 'hidden' },
+                     { icon: 'fa-user-tie', label: 'Admin', filter: 'admin', permission: 'is_admin' },
                 ]"
                  @change-tab="setFilter($event.filter)"
                  :initial-tab="initialTab"

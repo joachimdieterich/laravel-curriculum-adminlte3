@@ -12,6 +12,7 @@
                      { icon: 'fa-paper-plane', label: 'global.shared_by_me', filter: 'shared_by_me', permission: 'kanban_create' },
                      { icon: 'fa-share-nodes', label: 'global.shared_with_me', filter: 'shared_with_me' },
                      { icon: 'fa-eye-slash', label: 'global.tag.hidden.singular', filter: 'hidden' },
+                     { icon: 'fa-user-tie', label: 'Admin', filter: 'admin', permission: 'is_admin' },
                  ]"
                  @change-tab="setFilter($event.filter)"
                  :initial-tab="initialTab"

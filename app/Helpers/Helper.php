@@ -272,6 +272,12 @@ if (! function_exists('getDataTableWithEntries')) {
         } else {
             // set flags based on TabList-filter
             switch (request('filter')) {
+                case 'admin':
+                    if (!is_admin()) {
+                        abort(403);
+                    }
+                    // don't add any constraints, just return all entries for admins
+                    break;
                 case 'owner':           $withOwned = true;
                     break;
                 case 'shared_with_me':  $withSubscribed = true;
@@ -288,7 +294,7 @@ if (! function_exists('getDataTableWithEntries')) {
                 case 'all':             $withSubscribed = $withOwned = true;
                     break;
                 case 'hidden':          $withSubscribed = $withOwned = true;
-                    $tags[]                             = Tag::findFromString(trans('global.tag.hidden.singular'))?->id ?? 0;
+                    $tags[] = Tag::findFromString(trans('global.tag.hidden.singular'))?->id ?? 0;
                     break;
                 case 'favourite':
                 default:                $withSubscribed = $withOwned = true;

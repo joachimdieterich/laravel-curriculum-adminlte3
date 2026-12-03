@@ -70,32 +70,37 @@ class moodle extends LmsPlugin
 
     public function show($query)
     {
-        $userCanSee = auth()->user()->lmsReferences()->where([
+        // $userCanSee = auth()->user()->lmsReferences()->where([
+        //     'referenceable_type' => $query['referenceable_type'],
+        //     'referenceable_id'   => $query['referenceable_id'],
+        // ])->get();
+
+        // foreach (auth()->user()->currentGroups as $group) {
+        //     $userCanSee = $userCanSee->merge($group->lmsReferences()->where([
+        //         'referenceable_type' => $query['referenceable_type'],
+        //         'referenceable_id'   => $query['referenceable_id'],
+        //     ])->get());
+        // }
+
+        // $organization = Organization::find(auth()->user()->current_organization_id)->lmsReferences()->where([
+        //     'referenceable_type' => $query['referenceable_type'],
+        //     'referenceable_id'   => $query['referenceable_id'],
+        // ])->get();
+        // $userCanSee = $userCanSee->merge($organization);
+
+        // $ownedByUser = LmsReference::where([
+        //     'referenceable_type' => $query['referenceable_type'],
+        //     'referenceable_id'   => $query['referenceable_id'],
+        //     'owner_id'           => auth()->user()->id,
+        // ])->get();
+        // $userCanSee = $userCanSee->merge($ownedByUser);
+
+        $userCanSee = LmsReference::where([
             'referenceable_type' => $query['referenceable_type'],
             'referenceable_id'   => $query['referenceable_id'],
         ])->get();
 
-        foreach (auth()->user()->currentGroups as $group) {
-            $userCanSee = $userCanSee->merge($group->lmsReferences()->where([
-                'referenceable_type' => $query['referenceable_type'],
-                'referenceable_id'   => $query['referenceable_id'],
-            ])->get());
-        }
-
-        $organization = Organization::find(auth()->user()->current_organization_id)->lmsReferences()->where([
-            'referenceable_type' => $query['referenceable_type'],
-            'referenceable_id'   => $query['referenceable_id'],
-        ])->get();
-        $userCanSee = $userCanSee->merge($organization);
-
-        $ownedByUser = LmsReference::where([
-            'referenceable_type' => $query['referenceable_type'],
-            'referenceable_id'   => $query['referenceable_id'],
-            'owner_id'           => auth()->user()->id,
-        ])->get();
-        $userCanSee = $userCanSee->merge($ownedByUser);
-
-        return $userCanSee->unique();
+        return $userCanSee;
     }
 
     public function core_course_get_courses_by_field()

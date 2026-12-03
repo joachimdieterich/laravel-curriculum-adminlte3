@@ -7,7 +7,6 @@ use App\Curriculum;
 use App\CurriculumSubscription;
 use App\Http\Requests\Tags\FavouriteModelRequest;
 use App\Http\Requests\Tags\HideModelRequest;
-use App\Level;
 use App\Medium;
 use App\ObjectiveType;
 use App\VariantDefinition;
@@ -55,16 +54,6 @@ class CurriculumController extends Controller
         $curricula = Curriculum::select('curricula.*');
 
         return getDataTableWithEntries($curricula, true, true);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return Response
-     */
-    public function create()
-    {
-        abort(403);
     }
 
     /**
@@ -126,8 +115,6 @@ class CurriculumController extends Controller
     {
         abort_unless((Gate::allows('curriculum_show') and $curriculum->isAccessible()), 403);
         LogController::set(get_class($this) . '@' . __FUNCTION__, $curriculum->id);
-
-        $levels = Level::all();
 
         $curriculumWithRelation = Curriculum::with([
             'glossar.contents',

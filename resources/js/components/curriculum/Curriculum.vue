@@ -334,21 +334,25 @@ export default {
         },
         startWebsocket() {
             if (this.settings.websocket === true) {
-                this.$echo
-                    .join('App.Curriculum.Room.' + this.curriculum.id)
-                    .here((users) => {
-                        for (let user of users) {
+                // Only display user and toast infos, if user can actually edit something
+                if (this.settings.edit) {
+                    this.$echo
+                        .join('App.Curriculum.Room.' + this.curriculum.id)
+                        .here((users) => {
+                            for (let user of users) {
+                                this.currentContributors[user.id] = user;
+                            }
+                        })
+                        .joining((user) => {
                             this.currentContributors[user.id] = user;
-                        }
-                    })
-                    .joining((user) => {
-                        this.currentContributors[user.id] = user;
-                        this.toast.info(this.trans('global.websockets.contributor_joined') + ': ' + user.firstname + ' ' + user.lastname);
-                    })
-                    .leaving((user) => {
-                        delete this.currentContributors[user.id];
-                        this.toast.info(this.trans('global.websockets.contributor_left') + ': ' + user.firstname + ' ' + user.lastname);
-                    });
+                            this.toast.info(this.trans('global.websockets.contributor_joined') + ': ' + user.firstname + ' ' + user.lastname);
+                        })
+                        .leaving((user) => {
+                            delete this.currentContributors[user.id];
+                            this.toast.info(this.trans('global.websockets.contributor_left') + ': ' + user.firstname + ' ' + user.lastname);
+                        });
+                }
+
                 this.$echo
                     .channel('App.Curriculum.' + this.curriculum.id)
                     .listen('.CurriculumUpdated', (payload) => {

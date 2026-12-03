@@ -21,10 +21,6 @@
                      class="tab-pane fade active show"
                      role="tabpanel"
                 >
-                    <SubscribeUserSelect
-                        class="mb-2"
-                        @selectedValue="option => subscribe('App\\User', option.value.user.id)"
-                    />
                     <VueDatePicker
                         v-model="endDate"
                         format="dd.MM.yyy HH:mm"
@@ -33,6 +29,10 @@
                         :select-text="trans('global.ok')"
                         :cancel-text="trans('global.close')"
                         :placeholder="trans('global.valid_to')"
+                    />
+                    <SubscribeUserSelect
+                        class="mb-2"
+                        @selectedValue="option => subscribe('App\\User', option.value.user.id)"
                     />
 
                     <Subscribers v-if="subscribers.subscriptions != undefined"
@@ -50,14 +50,6 @@
                      class="tab-pane fade"
                      role="tabpanel"
                 >
-                    <Select2
-                        class="mb-2"
-                        id="group_subscription_select"
-                        name="group_subscription_select"
-                        url="/groups"
-                        model="group"
-                        @selectedValue="id => subscribe('App\\Group', id[0])"
-                    />
                     <VueDatePicker
                         v-model="endDate"
                         format="dd.MM.yyy HH:mm"
@@ -66,6 +58,14 @@
                         :select-text="trans('global.ok')"
                         :cancel-text="trans('global.close')"
                         :placeholder="trans('global.valid_to')"
+                    />
+                    <Select2
+                        class="mb-2"
+                        id="group_subscription_select"
+                        name="group_subscription_select"
+                        url="/groups"
+                        model="group"
+                        @selectedValue="id => subscribe('App\\Group', id[0])"
                     />
 
                     <Subscribers v-if="subscribers.subscriptions != undefined"
@@ -99,6 +99,14 @@
                         :select-text="trans('global.ok')"
                         :cancel-text="trans('global.close')"
                         :placeholder="trans('global.valid_to')"
+                    />
+                    <Select2
+                        class="mb-2"
+                        id="organization_subscription_select"
+                        name="organization_subscription_select"
+                        url="/organizations"
+                        model="organization"
+                        @selectedValue="id => subscribe('App\\Organization', id[0])"
                     />
 
                     <Subscribers v-if="subscribers.subscriptions != undefined"

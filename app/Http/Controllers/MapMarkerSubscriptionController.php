@@ -80,7 +80,9 @@ class MapMarkerSubscriptionController extends Controller
             'map_marker_id'     => $input['model_id'],
             'subscribable_type' => $input['subscribable_type'],
             'subscribable_id'   => $input['subscribable_id'],
-            'due_date'          => is_null($input['expire_date']) ? $input['expire_date'] : Carbon::createFromDate($input['expire_date'])->toDateString(),
+            'due_date'          => is_null($input['expire_date'])
+                ? $input['expire_date']
+                : Carbon::parse($input['expire_date'])->toDateTimeString(),
         ], [
             'editable' => $input['editable'] ?? false,
             'owner_id' => auth()->user()->id,
@@ -134,7 +136,7 @@ class MapMarkerSubscriptionController extends Controller
             'model_id'          => 'sometimes|integer',
             'editable'          => 'sometimes',
             'map_marker_id'     => 'sometimes',
-            'expire_date'       => 'sometimes|nullable|date',
+            'expire_date'       => 'sometimes|nullable|date_format:Y-m-d\TH:i:s.vP',
         ]);
     }
 }

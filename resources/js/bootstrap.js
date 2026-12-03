@@ -3,6 +3,7 @@ window.$ = window.jQuery = require('jquery');
 window.bootstrap = require('bootstrap');
 
 import select2 from 'select2/dist/js/select2.full.min';
+
 select2();
 window.select2Translation = {
     errorLoading: function () {
@@ -43,6 +44,21 @@ window.select2Translation = {
     }
 };
 
+
+window.toLocalISOString = function (date) {
+    const pad = (n, length = 2) => String(n).padStart(length, "0");
+
+    const offset = -date.getTimezoneOffset();
+    const sign = offset >= 0 ? "+" : "-";
+    const absOffset = Math.abs(offset);
+    const offsetHours = pad(Math.floor(absOffset / 60));
+    const offsetMinutes = pad(absOffset % 60);
+
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+        `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.` +
+        `${pad(date.getMilliseconds(), 3)}${sign}${offsetHours}:${offsetMinutes}`;
+};
+
 /**
  * We'll load the axios HTTP library which allows us to easily issue requests
  * to our Laravel back-end. This library automatically handles sending the
@@ -52,6 +68,32 @@ window.select2Translation = {
 window.axios = require('axios');
 
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+
+function convertDates(value) {
+    if (value instanceof Date) {
+        return toLocalISOString(value);
+    }
+
+    if (Array.isArray(value)) {
+        return value.map(convertDates);
+    }
+
+    if (value && Object.getPrototypeOf(value) === Object.prototype) {
+        return Object.fromEntries(
+            Object.entries(value).map(([key, item]) => [key, convertDates(item)])
+        );
+    }
+
+    return value;
+}
+
+window.axios.interceptors.request.use((config) => {
+    if (config.data) {
+        config.data = convertDates(config.data);
+    }
+
+    return config;
+});
 
 /**
  * Next we will register the CSRF Token as a common header with Axios so that

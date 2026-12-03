@@ -62,7 +62,9 @@ class VideoconferenceSubscriptionController extends Controller
             'videoconference_id' => $videoconference->id,
             'subscribable_type'  => $input['subscribable_type'],
             'subscribable_id'    => $input['subscribable_id'],
-            'due_date'           => is_null($input['expire_date']) ? $input['expire_date'] : Carbon::createFromDate($input['expire_date'])->toDateString(),
+            'due_date'           => is_null($input['expire_date'])
+                ? $input['expire_date']
+                : Carbon::parse($input['expire_date'])->toDateTimeString(),
         ], [
             'editable' => $input['editable'] ?? false,
             'owner_id' => auth()->user()->id,
@@ -127,7 +129,7 @@ class VideoconferenceSubscriptionController extends Controller
             'editable'           => 'sometimes',
             'videoconference_id' => 'sometimes|integer',
             'model_id'           => 'sometimes',
-            'expire_date'        => 'sometimes|nullable|date',
+            'expire_date'        => 'sometimes|nullable|date_format:Y-m-d\TH:i:s.vP',
         ]);
     }
 }

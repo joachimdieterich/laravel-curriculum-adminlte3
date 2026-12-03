@@ -56,19 +56,19 @@
 
                 <template #dropdown-alt>
                     <DropdownButton v-if="!subscribable || isTeacher"
-                        :entries="[
-                            { icon: 'fa-pencil-alt', label: 'global.videoconference.edit', callback: () => editVideoconference(videoconference), condition: ownerOrAdmin(videoconference) },
-                            { icon: 'fa-share-alt', label: 'global.videoconference.share', callback: () => share(videoconference), condition: ownerOrAdmin(videoconference) },
-                            { slot: 'hide' },
-                            { hr: true, condition: ownerOrAdmin(videoconference) },
-                            { icon: 'fa-trash', label: 'global.videoconference.delete', callback: () => confirmItemDelete(videoconference), condition: ownerOrAdmin(videoconference), permission: 'videoconference_delete', class: 'text-danger' },
-                            { icon: 'fa-unlink', label: 'global.videoconference.expel', callback: () => confirmItemDelete(videoconference), class: 'text-danger', subscribable: true },
-                        ]"
-                        :subscribable="subscribable"
-                        :color="videoconference.bannerColor"
+                                    :entries="[
+                                        { icon: 'fa-pencil-alt', label: 'global.videoconference.edit', callback: () => editVideoconference(videoconference), condition: ownerOrAdmin(videoconference) },
+                                        { icon: 'fa-share-alt', label: 'global.videoconference.share', callback: () => share(videoconference), condition: ownerOrAdmin(videoconference) },
+                                        { slot: 'hide' },
+                                        { hr: true, condition: ownerOrAdmin(videoconference) },
+                                        { icon: 'fa-trash', label: 'global.videoconference.delete', callback: () => confirmItemDelete(videoconference), condition: ownerOrAdmin(videoconference), permission: 'videoconference_delete', class: 'text-danger' },
+                                        { icon: 'fa-unlink', label: 'global.videoconference.expel', callback: () => confirmItemDelete(videoconference), class: 'text-danger', subscribable: true },
+                                    ]"
+                                    :subscribable="subscribable"
+                                    :color="videoconference.bannerColor"
                     >
                         <template #hide>
-                            <Hide v-if="filter === 'shared_with_me' || filter === 'all' || filter === 'hidden'"
+                            <Hide
                                 url="/videoconferences/[id]/hide"
                                 :model="videoconference"
                                 :is-hidden="videoconference.is_hidden"

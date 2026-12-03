@@ -53,7 +53,7 @@
 
                 <template #dropdown-alt>
                     <DropdownButton v-if="!subscribable || isTeacher"
-                        :entries="[
+                                    :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.kanban.edit', callback: () => editKanban(kanban), condition: ownerOrAdmin(kanban) },
                             { icon: 'fa-tag', label: 'global.tag.title', callback: () => manageTags(kanban), permission: 'tag_access' },
                             { icon: 'fa-share-alt', label: 'global.kanban.share', callback: () => shareKanban(kanban), condition: ownerOrAdmin(kanban) },
@@ -63,11 +63,11 @@
                             { icon: 'fa-trash', label: 'global.kanban.delete', callback: () => confirmItemDelete(kanban), condition: ownerOrAdmin(kanban), permission: 'kanban_delete', class: 'text-danger' },
                             { icon: 'fa-unlink', label: 'global.kanban.expel', callback: () => confirmItemDelete(kanban), class: 'text-danger', subscribable: true },
                         ]"
-                        :subscribable="subscribable"
-                        :color="kanban.color"
+                                    :subscribable="subscribable"
+                                    :color="kanban.color"
                     >
                         <template #hide>
-                            <Hide v-if="filter === 'shared_with_me' || filter === 'all' || filter === 'hidden'"
+                            <Hide
                                 url="/kanbans/[id]/hide"
                                 :model="kanban"
                                 :is-hidden="kanban.is_hidden"

@@ -85,7 +85,7 @@
                         :color="curriculum.color"
                     >
                         <template #hide>
-                            <Hide v-if="filter === 'shared_with_me' || filter === 'all' || filter === 'hidden'"
+                            <Hide
                                 url="/curricula/[id]/hide"
                                 :model="curriculum"
                                 :is-hidden="curriculum.is_hidden"

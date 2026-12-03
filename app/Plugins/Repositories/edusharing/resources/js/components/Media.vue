@@ -111,7 +111,7 @@
             <!-- Media linked from Edusharing -->
             <div v-for="medium in filteredExternalMedia"
                 :id="medium.node_id"
-                class="box box-objective nav-item-box-image pointer m-0"
+                class="box box-objective nav-item-box-image pointer m-0 float-start"
                 style="border-color: #F2F4F5;"
                 @click="show(medium)"
             >

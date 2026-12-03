@@ -50,7 +50,7 @@ class TerminalObjectiveController extends Controller
 
         $objective = TerminalObjective::with(
             [
-                'curriculum:id,title,owner_id,subject_id',
+                'curriculum:id,title,owner_id,subject_id,type_id',
                 'curriculum.subject:id,title',
                 'enablingObjectives' => function ($query) {
                     $query->select('id', 'title', 'visibility', 'terminal_objective_id', 'level_id')

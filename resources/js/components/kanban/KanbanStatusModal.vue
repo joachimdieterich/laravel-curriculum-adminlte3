@@ -1,5 +1,6 @@
 <template>
     <Modal
+        ref="modal"
         model="kanbanStatus"
         modalName="kanban-status-modal"
         url="/kanbanStatuses"
@@ -8,6 +9,9 @@
         :show-display-section="true"
         :allow-overflow="true"
         :show-permission-section="hasPermissionsAccess"
+        :intercept-save="true"
+        @opened="preProcessing()"
+        @save="postProcessing()"
     >
         <template #permissions>
             <Switch
@@ -66,6 +70,17 @@ export default {
                 color: '#f4f4f4',
             }),
         }
+    },
+    methods: {
+        preProcessing() {
+            this.form.movable = !this.form.locked;
+        },
+        postProcessing() {
+            this.form.locked = !this.form.movable;
+
+            if (this.form.id) this.$refs.modal.update();
+            else this.$refs.modal.add();
+        },
     },
     computed: {
         hasPermissionsAccess() {

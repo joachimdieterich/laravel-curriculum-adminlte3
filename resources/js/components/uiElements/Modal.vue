@@ -47,24 +47,32 @@
                             >
                                 <div>
                                     <slot name="general">
-                                        <input
-                                            :id="model + '-title'"
-                                            type="text"
-                                            class="form-control"
-                                            maxlength="191"
-                                            v-model.trim="form.title"
-                                            :placeholder="trans('global.title') + ' *'"
-                                            :required="requireTitle"
-                                        />
-                                        <textarea v-if="showDescriptionField"
-                                            :id="model + '-description'"
-                                            :name="model + '-description'"
-                                            class="form-control mt-3"
-                                            style="max-height: 35svh;"
-                                            rows="4"
-                                            :placeholder="trans('global.description')"
-                                            v-model.trim="form.description"
-                                        ></textarea>
+                                        <div class="form-floating">
+                                            <input
+                                                :id="model + '-title'"
+                                                type="text"
+                                                class="form-control"
+                                                maxlength="191"
+                                                v-model.trim="form.title"
+                                                placeholder=""
+                                                :required="requireTitle"
+                                            />
+                                            <label :for="model + '-title'">{{ trans('global.title') }} *</label>
+                                        </div>
+                                        <div v-if="showDescriptionField"
+                                            class="form-floating"
+                                        >
+                                            <textarea
+                                                :id="model + '-description'"
+                                                :name="model + '-description'"
+                                                class="form-control mt-3"
+                                                style="max-height: 35svh;"
+                                                rows="4"
+                                                placeholder=""
+                                                v-model.trim="form.description"
+                                            ></textarea>
+                                            <label :for="model + '-description'">{{ trans('global.description') }}</label>
+                                        </div>
                                         <Select2 v-if="showOwnerField"
                                             :id="model + '-owner'"
                                             css="mt-3"
@@ -108,14 +116,19 @@
                                         show-fallback
                                         fallback-input-type="color"
                                     />
-                                    <NewMediumForm v-if="showMediumField"
+                                    <MediumForm v-if="showMediumField"
                                         :subscribable_id="form.id"
                                         :subscribable_type="'App\\' + model.charAt(0).toUpperCase() + model.slice(1)"
                                         :allow_fallback_on_create="true"
                                         :medium_id="form.medium_id"
                                         :multiple="allowMultipleMedia"
-                                        @add="medium => form.medium_id = medium.id ?? null"
-                                        @delete="form.medium_id = null"
+                                        @add="subscription => {
+                                            // if multiple = true, subscription returns as array
+                                            if (allowMultipleMedia) form.media_subscriptions.push(subscription[0])
+                                            else form.medium_id = subscription.id ?? null;
+
+                                        }"
+                                        @delete="form.medium_id = null; form.media_subscriptions = [];"
                                     />
                                     <FontAwesomePicker v-if="showIconPicker"
                                         :button-icon="form.css_icon"
@@ -157,7 +170,7 @@
                     class="modal-footer"
                 >
                     <slot name="footer-left"></slot>
-                    <span class="pull-right">
+                    <span>
                         <button v-if="showCancelButton"
                             :id="model + '-cancel'"
                             type="button"
@@ -184,7 +197,7 @@
 <script>
 import Form from "form-backend-validation";
 import Select2 from "../forms/Select2.vue";
-import NewMediumForm from "../media/NewMediumForm.vue";
+import MediumForm from "../media/MediumForm.vue";
 import FontAwesomePicker from "./FontAwesomePicker.vue";
 
 export default {
@@ -193,7 +206,7 @@ export default {
     expose: ['add', 'update'],
     components: {
         Select2,
-        NewMediumForm,
+        MediumForm,
         FontAwesomePicker,
     },
     props: {

@@ -261,6 +261,11 @@ export default {
 }
 </script>
 <style>
+.accordion-header {
+    padding: 1rem 1rem;
+    position: relative;
+}
+
 .pre-formatted {
     white-space: pre-wrap;
 }

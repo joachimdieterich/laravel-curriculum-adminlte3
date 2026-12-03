@@ -2,14 +2,14 @@
     "name": "joachimdieterich/curriculum",
     "type": "project",
     "description": "curriculum (laravel)",
-    "version": "2.0.2",
+    "version": "2.1.2",
     "keywords": [
         "framework",
         "laravel"
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.4",
+        "php": "^8.4.27",
         "ext-curl": "*",
         "ext-dom": "*",
         "ext-zip": "*",

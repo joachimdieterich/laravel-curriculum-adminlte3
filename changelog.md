@@ -1,3 +1,60 @@
+## 2.1.2 (2026-12-01)
+- replaced dropdown-menus in IndexWidget with its own component
+- Home: removed grade-title from groups
+- KanbanModal: flipped logic and translation of 'only_edit_owned_items'
+- KanbanStatus: fixed error when status gets updated too many times
+- KanbanStatusModal: fixed movable/locked setting not working
+- VideoconferenceModal: fixed 'askModerator'-switch
+- SubscribeModal: fixed problems with creating group-subscriptions for certain models
+- fixed UI-bug of favourite-filter if no favourite-tag exists for the user
+- fixed initial active TabList-entry if no favoured items exist
+- fixed setting group-subscriptions in group-view
+- EnablingObjectiveModal: disabled save-button if title is empty
+- TerminalObjectiveModal: disabled save-button if objective_type_id is empty
+- Telescope: added conditions to remove noise
+
+## 2.1.1 (2026-11-23)
+- changed 'lockSettingsLockOnJoin' in bbb-config to true
+- Modal: fixed multiple-media not working
+- KanbanItem: fixed item not appearing on create
+- HtmlRenderer: rebuild logic to fix content being cut off after first link
+- Videoconferences: removed 'by_organization'-filter
+- Videoconferences: hid TabList in Group-view
+- LmsModal: changed logic to only allow storing one valid token
+- MediaRenderer: added mime-type information to img-tag
+- Navigationbar: fixed admins not being able to set current_org
+- Telescope: stopped logging requests that failed fetching build-assets
+
+## 2.1.0 (2026-11-16)
+- upgraded to bootstrap 5
+- removed/replaced most occurences of jQuery (only Select2 left)
+- replaced input-labels with floating-labels
+- added blacklist for organization-subscriptions
+- added expiry-date to user-/group-/organization-subscriptions
+- created and scheduled command for deletion of stale subscriptions
+- replaced old MediumForm-component with reworked version
+- added achievement-colors to global css-variables
+- Migration: added 'evaluator'-column to group_user table
+- added NavList-component as alternative to TabList
+- TabList: changed logic to allow dynamic tab-values
+- Videoconferences: added favourite/hide functionality
+- MediaRenderer: changed fallback from iframe to RenderUsage
+- LmsModal: full rework (better error-handling | not dependant on current_organization)
+- User: changed set_current_organization logic to allow admins to change other peoples current_organization
+- Organizations: only list organizations where user has schooladmin-role (does not apply for admin)
+- Groups: hid old groups from being listed by default
+- Groups: added setting to quickly filter by organization (badge/TabList)
+- CurriculaAPI: added blacklist to index-endpoint
+- CurriculaAPI: changed index-endpoint response to streamed-response
+- MoodleAPI: added 'trainers'-parameter to /enrolUsers endpoint
+
+### Fixes:
+- MediaCarousel: fixed delete-icon not showing
+- SubscribeModal: fixed 'firstname lastname' search
+- Kanban: fixed edge-case where medium_id is set, but medium doesn't exist anymore
+- Map: fixed styles messing with SubscribeModal
+- CSelect: fixed 'no option found' text
+
 ## 2.0.2 (2026-10-01)
 - Home: fixed Curriculum-Modal being visible for students
 - fixed deletion of Exams

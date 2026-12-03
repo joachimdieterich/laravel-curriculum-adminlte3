@@ -8,24 +8,13 @@
             :src="'/media/' + medium.id + '?preview=true&size=max'"
             :alt="medium.title ?? medium.medium_name"
             class="d-block mw-100 m-auto"
+            :mime="medium.mime_type"
         />
     
-        <RenderUsage v-else-if="mime === 'edusharing'"
+        <RenderUsage v-else
             :medium="medium"
             :isCarousel="true"
         />
-    
-        <span v-else
-            style="height: 500px"
-            :mime="medium.mime_type"
-        >
-            <iframe
-                :src="'/media/' + medium.id"
-                :height="height"
-                :width="width"
-                frameborder="0"
-            ></iframe>
-        </span>
     </div>
 </template>
 <script>

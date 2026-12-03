@@ -56,7 +56,7 @@ class EnablingObjectiveController extends Controller
 
         $objective = EnablingObjective::with(
             [
-                'curriculum:id,title,owner_id,subject_id',
+                'curriculum:id,title,owner_id,subject_id,type_id',
                 'curriculum.subject:id,title',
                 'terminalObjective:id,title,description,color,curriculum_id,objective_type_id,visibility',
                 'terminalObjective.type:id,title',

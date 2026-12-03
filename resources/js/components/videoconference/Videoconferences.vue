@@ -3,19 +3,20 @@
         class="d-flex flex-column"
         :style="{ marginTop: subscribable ? null : '-1.5rem' }"
     >
-        <TabList
-            class="px-3"
-            model="curriculum"
-            :tabs="[
-                { icon: 'fa-heart', label: 'global.tag.favourite.plural', filter: 'favourite' },
-                { icon: 'fa-video', label: ['global.all', 'global.videoconference.title'], filter: 'all' },
-                { icon: 'fa-university', label: ['global.my', 'global.organization.title_singular'], filter: 'by_organization' },
-                { icon: 'fa-user', label: ['global.my', 'global.videoconference.title'], filter: 'owner', permission: 'curriculum_create' },
-                { icon: 'fa-paper-plane', label: 'global.shared_by_me', filter: 'shared_by_me', permission: 'videoconference_create' },
-                { icon: 'fa-share-nodes', label: 'global.shared_with_me', filter: 'shared_with_me' },
-                { icon: 'fa-eye-slash', label: 'global.tag.hidden.singular', filter: 'hidden' },
-            ]"
-            @change-tab="setFilter($event.filter)"
+        <TabList v-if="!subscribable"
+                 class="px-3"
+                 model="videoconference"
+                 :tabs="[
+                     { icon: 'fa-heart', label: 'global.tag.favourite.plural', filter: 'favourite' },
+                     { icon: 'fa-video', label: ['global.all', 'global.videoconference.title'], filter: 'all' },
+                     { icon: 'fa-user', label: ['global.my', 'global.videoconference.title'], filter: 'owner', permission: 'videoconference_create' },
+                     { icon: 'fa-paper-plane', label: 'global.shared_by_me', filter: 'shared_by_me', permission: 'videoconference_create' },
+                     { icon: 'fa-share-nodes', label: 'global.shared_with_me', filter: 'shared_with_me' },
+                     { icon: 'fa-eye-slash', label: 'global.tag.hidden.singular', filter: 'hidden' },
+                     { icon: 'fa-user-tie', label: 'Admin', filter: 'admin', permission: 'is_admin' },
+                ]"
+                 @change-tab="setFilter($event.filter)"
+                 :initial-tab="initialTab"
         />
 
         <div
@@ -47,66 +48,34 @@
                          modelName="Videoconference"
                          url="/videoconferences"
                          :showSubscribable="subscribable"
+                         @favour-status-changed="(newStatus) => newStatus === false && filter === 'favourite' && videoconferences.splice(index, 1)"
             >
                 <template #itemIcon>
                     <i class="fa fa-2x fa-video"></i>
                 </template>
 
-                <template #dropdown
-                          v-permission="'videoconference_edit, videoconference_delete'"
-                >
-                    <div v-if="subscribable"
-                         class="dropdown-menu dropdown-menu-end"
+                <template #dropdown-alt>
+                    <DropdownButton v-if="!subscribable || isTeacher"
+                        :entries="[
+                            { icon: 'fa-pencil-alt', label: 'global.videoconference.edit', callback: () => editVideoconference(videoconference), condition: ownerOrAdmin(videoconference) },
+                            { icon: 'fa-share-alt', label: 'global.videoconference.share', callback: () => share(videoconference), condition: ownerOrAdmin(videoconference) },
+                            { slot: 'hide' },
+                            { hr: true, condition: ownerOrAdmin(videoconference) },
+                            { icon: 'fa-trash', label: 'global.videoconference.delete', callback: () => confirmItemDelete(videoconference), condition: ownerOrAdmin(videoconference), permission: 'videoconference_delete', class: 'text-danger' },
+                            { icon: 'fa-unlink', label: 'global.videoconference.expel', callback: () => confirmItemDelete(videoconference), class: 'text-danger', subscribable: true },
+                        ]"
+                        :subscribable="subscribable"
+                        :color="videoconference.bannerColor"
                     >
-                        <button
-                            v-permission="'videoconference_delete'"
-                            type="submit"
-                            class="dropdown-item text-danger"
-                            @click="confirmItemDelete(videoconference)"
-                        >
-                            <i class="fa fa-link"></i>
-                            {{ trans('global.videoconference.expel') }}
-                        </button>
-                    </div>
-                    <div v-else-if="ownerOrAdmin(videoconference)"
-                         class="dropdown-menu dropdown-menu-end"
-                    >
-                        <button
-                            type="button"
-                            class="dropdown-item"
-                            @click.prevent="editVideoconference(videoconference)"
-                        >
-                            <i class="fa fa-pencil-alt"></i>
-                            {{ trans('global.videoconference.edit') }}
-                        </button>
-                        <button
-                            type="button"
-                            class="dropdown-item"
-                            @click.prevent="share(videoconference)"
-                        >
-                            <i class="fa fa-share-alt"></i>
-                            {{ trans('global.videoconference.share') }}
-                        </button>
-
-                        <Hide v-if="filter === 'shared_with_me' || filter === 'all' || filter === 'hidden'"
-                              url="/videoconferences/[id]/hide"
-                              :model="videoconference"
-                              :is-hidden="videoconference.is_hidden"
-                              @mark-status-changed="() => videoconference.splice(index, 1)"
-                        />
-
-                        <hr class="my-1">
-
-                        <button
-                            v-permission="'videoconference_delete'"
-                            type="submit"
-                            class="dropdown-item text-danger"
-                            @click="confirmItemDelete(videoconference)"
-                        >
-                            <i class="fa fa-trash"></i>
-                            {{ trans('global.videoconference.delete') }}
-                        </button>
-                    </div>
+                        <template #hide>
+                            <Hide v-if="filter === 'shared_with_me' || filter === 'all' || filter === 'hidden'"
+                                url="/videoconferences/[id]/hide"
+                                :model="videoconference"
+                                :is-hidden="videoconference.is_hidden"
+                                @mark-status-changed="videoconferences.splice(index, 1)"
+                            />
+                        </template>
+                    </DropdownButton>
                 </template>
             </IndexWidget>
         </div>
@@ -139,6 +108,7 @@
 <script>
 import VideoconferenceModal from "../videoconference/VideoconferenceModal.vue";
 import IndexWidget from "../uiElements/IndexWidget.vue";
+import DropdownButton from "../uiElements/DropdownButton.vue";
 import MediumModal from "../media/MediumModal.vue";
 import DataTable from 'datatables.net-vue3';
 import DataTablesCore from 'datatables.net-bs5';
@@ -160,6 +130,7 @@ export default {
         DataTable,
         VideoconferenceModal,
         IndexWidget,
+        DropdownButton,
         SubscribeModal,
     },
     props: {
@@ -182,6 +153,7 @@ export default {
             videoconferences: null,
             showConfirm: false,
             currentVideoconference: {},
+            initialTab: 0,
             columns: [
                 {title: 'id', data: 'id'},
                 {title: 'meetingID', data: 'meetingID'},
@@ -219,6 +191,7 @@ export default {
         xhrEvent(_e, _settings, json) {
             // if user doesn't have any favourited objects, default to 'all'-tab
             if (!this.subscribable && json.draw === 1 && json.data.length === 0) {
+                this.initialTab = 1;
                 this.setFilter('all');
                 return;
             }
@@ -284,6 +257,9 @@ export default {
     computed: {
         isAdmin() {
             return this.checkPermission('is_admin');
+        },
+        isTeacher() {
+            return this.checkPermission('is_teacher');
         },
         createLabel() {
             return this.subscribable ? 'enrol' : 'create';

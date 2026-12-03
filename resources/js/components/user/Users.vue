@@ -20,6 +20,18 @@
                 </button>
             </div>
 
+            <div v-if="subscribable">
+                <TabList
+                    model="user"
+                    :tabs="[
+                        { icon: 'fa-user', label: ['global.all', 'global.user.title'], filter: 'all' },
+                        { icon: 'fa-user-check', label: 'global.evaluator', filter: 'evaluator' },
+                    ]"
+                    :initial-tab="-1"
+                    @change-tab="setFilter($event.filter)"
+                />
+            </div>
+
             <div :class="toggleView && 'd-none'">
                 <IndexWidget v-if="!subscribable"
                     v-permission="'user_create'"
@@ -56,50 +68,19 @@
                     :showSubscribable="subscribable"
                 >
                     <template #icon>
-                        <i class="fa fa-user"></i>
+                        <i class="fa" :class="user.evaluator ? 'fa-user-check' : 'fa-user'"></i>
                     </template>
 
-                    <template #dropdown>
-                        <div class="dropdown-menu dropdown-menu-end">
-                            <div v-if="!subscribable"
-                                v-permission="'user_edit, user_delete'"
-                            >
-                                <button
-                                    v-permission="'user_edit'"
-                                    type="button"
-                                    class="dropdown-item"
-                                    @click="editUser(user)"
-                                >
-                                    <i class="fa fa-pencil-alt"></i>
-                                    {{ trans('global.user.edit') }}
-                                </button>
-
-                                <hr class="my-1"/>
-
-                                <button
-                                    v-permission="'user_delete'"
-                                    type="submit"
-                                    class="dropdown-item text-danger"
-                                    @click="confirmItemDelete(user)"
-                                >
-                                    <i class="fa fa-trash"></i>
-                                    {{ trans('global.user.delete') }}
-                                </button>
-                            </div>
-
-                            <div v-else
-                                v-permission="'group_enrolment'"
-                            >
-                                <button
-                                    type="submit"
-                                    class="dropdown-item text-danger"
-                                    @click="confirmItemDelete(user)"
-                                >
-                                    <i class="fa fa-unlink"></i>
-                                    {{ trans('global.user.expel') }}
-                                </button>
-                            </div>
-                        </div>
+                    <template #dropdown-alt>
+                        <DropdownButton v-if="(subscribable && checkPermission('group_enrolment')) || checkPermission('is_admin')"
+                            :entries="[
+                                { icon: 'fa-pencil-alt', label: 'global.user.edit', callback: () => editUser(user) },
+                                { hr: true },
+                                { icon: 'fa-trash', label: 'global.user.delete', callback: () => confirmItemDelete(user), class: 'text-danger' },
+                                { icon: 'fa-unlink', label: 'global.user.expel', callback: () => confirmItemDelete(user), class: 'text-danger', subscribable: true },
+                            ]"
+                            :subscribable="subscribable"
+                        />
                     </template>
 
                     <template #content>
@@ -113,6 +94,15 @@
                                 {{ user.common_name }}
                             </p>
                         </span>
+
+                        <button v-if="user.evaluator"
+                            type="button"
+                            class="btn btn-info btn-xs position-absolute"
+                            style="bottom: 5px; right: 5px;"
+                            tabindex="-1"
+                        >
+                            {{ trans('global.evaluator') }}
+                        </button>
                     </template>
                 </IndexWidget>
             </div>
@@ -150,11 +140,13 @@
 import SubscribeUserModal from "./SubscribeUserModal.vue";
 import UserModal from "../user/UserModal.vue";
 import IndexWidget from "../uiElements/IndexWidget.vue";
+import DropdownButton from "../uiElements/DropdownButton.vue";
 import DataTable from 'datatables.net-vue3';
 import DataTablesCore from 'datatables.net-bs5';
 import 'datatables.net-select-bs5';
 import ConfirmModal from "../uiElements/ConfirmModal.vue";
 import {useDatatableStore} from "../../store/datatables";
+import TabList from "../uiElements/TabList.vue";
 import UserOptions from "./UserOptions.vue";
 import Switch from "../forms/Switch.vue";
 
@@ -167,7 +159,9 @@ export default {
         DataTable,
         UserModal,
         IndexWidget,
+        DropdownButton,
         SubscribeUserModal,
+        TabList,
         Switch,
     },
     props: {
@@ -203,6 +197,7 @@ export default {
                 { title: 'lastname', data: 'lastname', searchable: true },
                 { title: 'E-Mail', data: 'email', searchable: true },
             ],
+            filter: 'all',
             dt: null,
         }
     },
@@ -241,6 +236,12 @@ export default {
         });
     },
     methods: {
+        setFilter(filter) {
+            if (this.filter === filter) return;
+
+            this.filter = filter;
+            this.dt.ajax.url('/users/list?group_id=' + this.subscribable_id + '&filter=' + filter).load();
+        },
         setMode() {
             this.dt.rows('.selected').deselect();
 
@@ -295,7 +296,7 @@ export default {
                 : 'btn-outline-dark';
         },
         createLabel() {
-            return this.subscribable ? 'enrol' : 'create';
+            return this.subscribable ? 'add_evaluator' : 'create';
         },
         deleteLabel() {
             return this.subscribable ? 'expel' : 'delete';

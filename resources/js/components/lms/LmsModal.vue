@@ -7,6 +7,7 @@
         :form="form"
         :allow-overflow="true"
         :disable-save-button="!form.course_id"
+        :show-save-button="token || loading"
         @opened="preProcessing()"
     >
         <template #general>
@@ -15,11 +16,9 @@
             />
             <div v-else>
                 <Select2 v-if="courses.length"
-                    id="course_select"
+                    id="course-select"
                     :list="courses"
-                    css="mb-3"
                     model="course"
-                    option_id="id"
                     option_label="fullname"
                     :selected="null"
                     @selectedValue="id => {
@@ -29,12 +28,11 @@
                 />
 
                 <Select2 v-if="form.course_id && course_contents.length"
-                    id="course_contents"
+                    id="course-contents"
                     :list="course_contents"
-                    css="mb-3"
+                    css="mt-3"
                     :label="trans('global.course.content')"
                     model="course"
-                    option_id="id"
                     option_label="name"
                     :selected="null"
                     @selectedValue="id => {
@@ -44,11 +42,11 @@
                 />
 
                 <Select2 v-if="form.course_content_id && course_content_items.length"
-                    id="course_items"
+                    id="course-items"
                     :list="course_content_items"
+                    css="mt-3"
                     :label="trans('global.course.content_item')"
                     model="course"
-                    option_id="id"
                     option_label="name"
                     :selected="null"
                     @selectedValue="id => setItems(parseInt(id[0]))"
@@ -96,6 +94,7 @@ export default {
                 course_item: null,
                 sharing_level: 2,
             }),
+            organization_id: null,
             token: true, // don't actually store the token itself, only if it can be fetched
             lms_url: '',
             courses: [],
@@ -109,31 +108,36 @@ export default {
         preProcessing() {
             if (this.courses.length === 0) {
                 this.loader();
-                this.loadCourses();
             }
         },
         loader() {
-            this.course_contents = [];
+            this.course_contents      = [];
             this.course_content_items = [];
-            this.course_content_id = null;
-            this.course_item = null;
+            this.course_content_id    = null;
+            this.course_item          = null;
 
             axios.get('/lmsUserTokens')
                 .then(response => {
-                    this.token      = response.data.token;
-                    this.lms_url    = response.data.lms_url;
+                    if (!response.data) { // no token found
+                        this.token = false;
+                    } else {
+                        this.organization_id = response.data.id;
+                        this.lms_url         = response.data.lms_url;
+                        this.loadCourses();
+                    }
                 }).catch(e => {
                     console.log(e);
                     this.toast.error(this.errorMessage(e));
                 });
         },
         loadCourses() {
-            this.loading = true;
+            this.loading              = true;
             this.course_content_items = [];
-            this.course_item = null;
+            this.course_item          = null;
 
             axios.post('/lmsReferences/get', {
                 plugin: 'moodle',
+                organization_id: this.organization_id,
                 ws_function: 'core_course_get_courses_by_field',
             })
                 .then(r => {
@@ -143,6 +147,10 @@ export default {
                     console.log(e);
                     this.loading = false;
                     this.toast.error(this.errorMessage(e));
+                    // if the token is invalid, it will be deleted in the backend and a 400 error will be returned
+                    if (e.response.status === 400) {
+                        this.token = false;
+                    }
                 });
         },
         loadCourseContents(course_id) {
@@ -156,6 +164,7 @@ export default {
 
             axios.post('/lmsReferences/get', {
                 plugin: 'moodle',
+                organization_id: this.organization_id,
                 ws_function: 'core_course_get_contents',
                 course_id: course_id,
             })
@@ -192,7 +201,7 @@ export default {
         },
         onNewToken() {
             this.token = true;
-            this.loadCourses();
+            this.loader();
         },
     },
 }

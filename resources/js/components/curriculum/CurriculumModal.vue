@@ -76,25 +76,28 @@
                                 class="accordion-collapse collapse show"
                             >
                                 <div>
-                                    <input
-                                        id="title"
-                                        type="text"
-                                        class="form-control mb-3"
-                                        maxlength="191"
-                                        v-model.trim="form.title"
-                                        :placeholder="trans('global.title') + ' *'"
-                                        required
-                                    />
+                                    <div class="form-floating">
+                                        <input
+                                            id="curriculum-title"
+                                            type="text"
+                                            class="form-control mb-3"
+                                            maxlength="191"
+                                            v-model.trim="form.title"
+                                            placeholder=""
+                                            required
+                                        />
+                                        <label for="curriculum-title">{{ trans('global.title') }} *</label>
+                                    </div>
                                     <div class="mb-3">
                                         <Editor
-                                            id="description"
+                                            id="curriculum-description"
                                             licenseKey="gpl"
                                             :init="tinyMCE"
                                             v-model="form.description"
                                         />
                                     </div>
                                     <Select2 v-if="form.owner_id == $userId || checkPermission('is_admin')"
-                                             id="user_id"
+                                             id="curriculum-owner"
                                              css="mb-3"
                                              :label="trans('global.change_owner')"
                                              model="User"
@@ -245,7 +248,7 @@
                                         fallback-input-type="color"
                                     />
 
-                                    <NewMediumForm
+                                    <MediumForm
                                         :subscribable_id="form.id"
                                         subscribable_type="App\Curriculum"
                                         :allow_fallback_on_create="true"
@@ -312,7 +315,7 @@
 import Modal from '../uiElements/Modal.vue';
 import Form from 'form-backend-validation';
 import Editor from '@tinymce/tinymce-vue';
-import NewMediumForm from '../media/NewMediumForm.vue';
+import MediumForm from '../media/MediumForm.vue';
 import Select2 from "../forms/Select2.vue";
 import TagMultiselect from "../tag/TagMultiselect.vue";
 import VueDatePicker from '@vuepic/vue-datepicker';
@@ -325,7 +328,7 @@ export default {
         Modal,
         TagMultiselect,
         Editor,
-        NewMediumForm,
+        MediumForm,
         Select2,
         VueDatePicker,
         Switch,

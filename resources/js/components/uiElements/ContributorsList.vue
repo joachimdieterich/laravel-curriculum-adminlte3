@@ -14,26 +14,26 @@
     </div>
 </template>
 <style scoped>
-    .contributor-container {
-        gap: 4px;
-    }
+.contributor-container {
+    gap: 4px;
+}
 
-    .contributor-hover-box {
-        position: fixed;
-        bottom: 3em !important;
-        right: 3em  !important;
-        z-index: 1020;
+.contributor-hover-box {
+    position: fixed;
+    bottom: 3em !important;
+    right: 3em !important;
+    z-index: 1020;
 
-        padding: 0.25rem 0 0 0.25rem;
-        border-radius: 0.5rem;
+    padding: 0.25rem 0.25rem 0 0.25rem;
+    border-radius: 0.5rem;
 
-        opacity: 50%;
-    }
+    opacity: 50%;
+}
 
-    .contributor-hover-box:hover {
-        transition: all 0.5s ease;
-        opacity: 100%;
-    }
+.contributor-hover-box:hover {
+    transition: all 0.5s ease;
+    opacity: 100%;
+}
 </style>
 <script>
 

@@ -507,21 +507,25 @@ export default {
         },
         startWebsocket() {
             if (this.websocket === true && this.kanban.auto_refresh === true) {
-                this.$echo
-                    .join('App.Kanban.Room.' + this.kanban.id)
-                    .here((users) => {
-                        for (let user of users) {
+                // Only display user and toast infos, if user can actually edit something
+                if (this.editable) {
+                    this.$echo
+                        .join('App.Kanban.Room.' + this.kanban.id)
+                        .here((users) => {
+                            for (let user of users) {
+                                this.currentContributors[user.id] = user;
+                            }
+                        })
+                        .joining((user) => {
                             this.currentContributors[user.id] = user;
-                        }
-                    })
-                    .joining((user) => {
-                        this.currentContributors[user.id] = user;
-                        this.toast.info(this.trans('global.websockets.contributor_joined') + ': ' + user.firstname + ' ' + user.lastname);
-                    })
-                    .leaving((user) => {
-                        delete this.currentContributors[user.id];
-                        this.toast.info(this.trans('global.websockets.contributor_left') + ': ' + user.firstname + ' ' + user.lastname);
-                    });
+                            this.toast.info(this.trans('global.websockets.contributor_joined') + ': ' + user.firstname + ' ' + user.lastname);
+                        })
+                        .leaving((user) => {
+                            delete this.currentContributors[user.id];
+                            this.toast.info(this.trans('global.websockets.contributor_left') + ': ' + user.firstname + ' ' + user.lastname);
+                        });
+                }
+
                 this.$echo
                     .channel('App.Kanban.' + this.kanban.id)
                     .listen('.KanbanUpdated', (payload) => {

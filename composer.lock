@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f8ca1e06606339f63407e23f7ce013d0",
+    "content-hash": "3ebfe1bd57078d5463c3e61a7479f350",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1362,16 +1362,16 @@
         },
         {
             "name": "edu-sharing/auth-plugin",
-            "version": "11.0.0",
+            "version": "11.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/edu-sharing/php-auth-plugin.git",
-                "reference": "67f3ead46b4b6a94f366c11d6d224226db503b99"
+                "reference": "46029ed8670ca3e6053107cee965821153ea29a7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/edu-sharing/php-auth-plugin/zipball/67f3ead46b4b6a94f366c11d6d224226db503b99",
-                "reference": "67f3ead46b4b6a94f366c11d6d224226db503b99",
+                "url": "https://api.github.com/repos/edu-sharing/php-auth-plugin/zipball/46029ed8670ca3e6053107cee965821153ea29a7",
+                "reference": "46029ed8670ca3e6053107cee965821153ea29a7",
                 "shasum": ""
             },
             "require": {
@@ -1402,9 +1402,9 @@
             "description": "Plugin to provide authentification via Auth By App with a edu-sharing repository",
             "support": {
                 "issues": "https://github.com/edu-sharing/php-auth-plugin/issues",
-                "source": "https://github.com/edu-sharing/php-auth-plugin/tree/11.0.0"
+                "source": "https://github.com/edu-sharing/php-auth-plugin/tree/11.0.1"
             },
-            "time": "2026-07-13T08:26:22+00:00"
+            "time": "2026-12-04T08:56:21+00:00"
         },
         {
             "name": "egulias/email-validator",
@@ -15385,7 +15385,7 @@
         "ext-dom": "*",
         "ext-zip": "*"
     },
-    "platform-dev": {},
+    "platform-dev": [],
     "platform-overrides": {
         "ext-pcntl": "8.3",
         "ext-posix": "8.3"

@@ -5,6 +5,7 @@ namespace App\Plugins\Repositories\edusharing;
 use App\Plugins\Repositories\RepositoryPlugin;
 use App\RepositorySubscription;
 use App\User;
+use EduSharingApiClient\DisplayMode;
 use EduSharingApiClient\Usage;
 
 /**
@@ -75,6 +76,15 @@ class Edusharing extends RepositoryPlugin
         return new \EduSharingApiClient\EduSharingNodeHelper($this->helperBase($owner_id), $this->helperConfig());
     }
 
+    private function getUserCommonName()
+    {
+        if (auth()->user() === null || auth()->user()->id === config('app.guest_user_id')) {
+            return null;
+        }
+
+        return auth()->user()->common_name;
+    }
+
     public function createUsage(
         string $subscribable_type,
         string $subscribable_id,
@@ -115,7 +125,10 @@ class Edusharing extends RepositoryPlugin
                 $usage['containerId'],
                 $usage['resourceId'],
                 $usage['usageId'],
-            )
+            ),
+            DisplayMode::INLINE,
+            null,
+            $this->getUserCommonName()
         );
     }
 
@@ -131,7 +144,9 @@ class Edusharing extends RepositoryPlugin
                 $usage['containerId'],
                 $usage['resourceId'],
                 $usage['usageId'],
-            )
+            ),
+            [],
+            $this->getUserCommonName()
         );
     }
 
@@ -163,6 +178,7 @@ class Edusharing extends RepositoryPlugin
                 $usage['usageId'],
             ),
             $size,
+            $this->getUserCommonName()
         );
     }
 

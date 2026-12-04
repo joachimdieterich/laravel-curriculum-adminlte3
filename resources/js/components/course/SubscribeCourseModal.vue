@@ -48,7 +48,7 @@ export default {
         submit() {
             axios.post('/curricula/enrol', {
                 group_id: this.group_id,
-                model_id: this.form.model_id,
+                curriculum_id: this.form.model_id,
             })
                 .then(r => {
                     this.$eventHub.emit('course-added', r.data);

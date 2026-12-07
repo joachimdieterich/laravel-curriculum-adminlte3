@@ -99,7 +99,7 @@
             </div>
         </div>
 
-        <div v-if="ownerOrAdmin">
+        <div v-if="videoconference.owner_id == $userId && checkPermission('is_admin')">
             <h5 class="pt-4">{{ trans('global.videoconference.presentations') }}</h5>
             <hr>
             <Media

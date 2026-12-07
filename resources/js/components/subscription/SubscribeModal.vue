@@ -83,14 +83,6 @@
                      class="tab-pane fade"
                      role="tabpanel"
                 >
-                    <Select2
-                        class="mb-2"
-                        id="organization_subscription_select"
-                        name="organization_subscription_select"
-                        url="/organizations?subscribe=true"
-                        model="organization"
-                        @selectedValue="id => subscribe('App\\Organization', id[0])"
-                    />
                     <VueDatePicker
                         v-model="endDate"
                         format="dd.MM.yyy HH:mm"

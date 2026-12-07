@@ -21,7 +21,7 @@ class Authenticator
 
         if ($user_id === null || $user_id == config('app.guest_user_id')) {
             if (config('app.env') == 'local') {
-                throw new HttpResponseException(redirect()->route('login'));
+                return; // allow access for local development
             }
 
             $allow_guest = $request->has('sharing_token')

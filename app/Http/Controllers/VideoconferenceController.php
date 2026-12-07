@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Tags\FavouriteModelRequest;
 use App\Http\Requests\Tags\HideModelRequest;
 use App\Interfaces\VideoconferenceInterface;
+use App\Services\Authenticator;
 use App\Services\Regex;
 use App\User;
 use App\Videoconference;
@@ -204,6 +205,10 @@ class VideoconferenceController extends Controller
         $attendeePW  = isset($input['attendeePW']) ? $input['attendeePW'] : null;
         $moderatorPW = isset($input['moderatorPW']) ? $input['moderatorPW'] : null;
 
+        if ($videoconference->forceLogin && (auth()->user() === null || auth()->user()->id == config('app.guest_user_id'))) {
+            app(Authenticator::class)->redirectToOIDC();
+        }
+
         abort_unless((
             $videoconference->attendeePW == $attendeePW
             or $videoconference->moderatorPW == $moderatorPW
@@ -211,7 +216,7 @@ class VideoconferenceController extends Controller
         or $videoconference->isAccessible($token),
             403, 'global.videoconference.access_denied');
 
-        $videoconference = $videoconference->withoutRelations(['subscriptions'])->load(['media.license', 'owner']);
+        $videoconference = $videoconference->withoutRelations()->load(['media.license', 'owner']);
 
         if ($this->isModerator($videoconference) or ($videoconference->moderatorPW == $moderatorPW)) {
             $videoconference->editable = true; // hack moderation flag
@@ -254,6 +259,11 @@ class VideoconferenceController extends Controller
         $token       = $input['sharing_token'] ?? null;
         $moderatorPW = $input['moderatorPW'] ?? '';
         $attendeePW  = $input['attendeePW'] ?? $videoconference->attendeePW;
+
+        if ($videoconference->forceLogin && (auth()->user() === null || auth()->user()->id == config('app.guest_user_id'))) {
+            app(Authenticator::class)->redirectToOIDC();
+        }
+
         abort_unless((
             $videoconference->attendeePW == $attendeePW   // start with attendeePW
             or $videoconference->moderatorPW == $moderatorPW // start with moderatorPW

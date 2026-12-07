@@ -225,25 +225,27 @@ class VideoconferenceController extends Controller
 
     private function isModerator(Videoconference $videoconference) // todo: -> better wording canStart -> means not is moderator
     {
-        if ($videoconference->subscriptions->where('subscribable_type', "App\User")
-            ->where('editable', 1)
-            ->whereIn('subscribable_id', auth()->user()->id)->isNotEmpty()
-            || $videoconference->subscriptions->where('subscribable_type', "App\Group")
-                ->where('editable', 1)
-                ->whereIn('subscribable_id', auth()->user()->groups->pluck('id'))->isNotEmpty()
-            || $videoconference->subscriptions->where('subscribable_type', "App\Organization")
-                ->where('editable', 1)
-                ->whereIn('subscribable_id', auth()->user()->current_organization_id)->isNotEmpty()
-            || ((config('app.guest_user_id') != null)
-                ? $videoconference->subscriptions->where('subscribable_type', "App\User")
-                    ->where('editable', 1)
-                    ->whereIn('subscribable_id', User::find(config('app.guest_user_id'))->id)->isNotEmpty()
-                : false) // or enrolled via guest
-        ) {
-            return true;
-        } else {
+        // since token-subscriptions are owned by the guest-user, we won't allow every guest to be a moderator
+        // just because a token is set with the editable-flag
+        if (auth()->user() === null || auth()->user()->id == config('app.guest_user_id')) {
             return false;
         }
+
+        return $videoconference->subscriptions()->where('editable', 1)
+            ->where(function ($query) {
+                $query->where(function ($subquery) {
+                        $subquery->where('subscribable_type', "App\User")
+                            ->where('subscribable_id', auth()->user()->id);
+                    })
+                    ->orWhere(function ($subquery) {
+                        $subquery->where('subscribable_type', "App\Group")
+                            ->whereIn('subscribable_id', auth()->user()->groups()->pluck('groups.id'));
+                    })
+                    ->orWhere(function ($subquery) {
+                        $subquery->where('subscribable_type', "App\Organization")
+                            ->whereIn('subscribable_id', auth()->user()->organizations()->pluck('organizations.id'));
+                    });
+            })->exists();
     }
 
     public function start(Videoconference $videoconference)

@@ -1358,6 +1358,8 @@ return [
             'allJoinAsModerator_helper'                     => '',
             'anyoneCanStart'                                => 'Teilnehmende dürfen die Konferenz ohne Moderator:in starten',
             'anyoneCanStart_helper'                         => '',
+            'forceLogin'                                    => 'Nur angemeldete Nutzer:innen dürfen teilnehmen',
+            'forceLogin_helper'                             => 'Um der Videokonferenz beitreten zu können, wird ein Bildungsportal-Account benötigt!',
             'server'                                        => 'Server',
         ],
         'ALWAYS_ACCEPT'      => 'Gäste erlauben',

@@ -1332,6 +1332,8 @@ return [
             'allJoinAsModerator_helper'                     => '',
             'anyoneCanStart'                                => 'Allow participants to start the meeting without a moderator',
             'anyoneCanStart_helper'                         => '',
+            'forceLogin'                                    => 'Login required',
+            'forceLogin_helper'                             => 'A Bildungsportal account is required to join the videoconference!',
             'server'                                        => 'Server',
         ],
         'ALWAYS_ACCEPT'      => 'Allow guests',

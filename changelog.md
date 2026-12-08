@@ -1,3 +1,12 @@
+## 2.1.3 (2026-12-08)
+- updated Edusharing-plugin
+- VideoconferenceController: fixed 'isModerator'-logic to not allow guests as moderators through token-links
+- IndexWidget: 'hide' is now available in every filter
+- SubscribeCourseModal: fixed wrong parameter-name
+- SubscribeModal: moved datetime-picker above Select2
+- SubscribeModal: changed 'due_date'-type to datetime
+- serialization of dates in axios
+
 ## 2.1.2 (2026-12-01)
 - replaced dropdown-menus in IndexWidget with its own component
 - Home: removed grade-title from groups

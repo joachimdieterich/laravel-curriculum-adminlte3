@@ -15,6 +15,15 @@
             :for="id"
         >
             {{ trans(label) }}
+            <button v-if="helper"
+                type="button"
+                class="btn px-1 py-0 border-0 text-secondary shadow-none"
+                style="transform: translateY(-0.1em);"
+                data-bs-toggle="tooltip"
+                :data-bs-title="trans(helper)"
+            >
+                <i class="fa fa-circle-question"></i>
+            </button>
         </label>
     </span>
 </template>
@@ -39,6 +48,11 @@ export default {
         modelValue: {
             type: Boolean,
             default: false,
+        },
+        helper: {
+            type: String,
+            default: null,
+            description: 'translation-key to add additional information about the switch'
         },
     },
 }

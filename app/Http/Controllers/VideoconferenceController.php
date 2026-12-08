@@ -134,7 +134,7 @@ class VideoconferenceController extends Controller
         ]);
 
         $meetingID       = $input['meetingID'] ?? Str::uuid();
-        $videoconference = Videoconference::updateOrCreate([
+        $videoconference = Videoconference::create([
             'meetingID'                              => $meetingID,
             'meetingName'                            => $input['meetingName'],
             'attendeePW'                             => $input['attendeePW'] ?? Hash::make(Str::random(8)),
@@ -155,6 +155,7 @@ class VideoconferenceController extends Controller
             'bannerColor'                            => $input['bannerColor'] ?? config('bigbluebutton.create.bannerColor'),
             'logo'                                   => $input['logo'] ?? config('bigbluebutton.create.logo'),
             'copyright'                              => $input['copyright'] ?? config('bigbluebutton.create.copyright'),
+            'forceLogin'                             => $input['forceLogin'] ?? config('bigbluebutton.create.forceLogin'),
             'muteOnStart'                            => $input['muteOnStart'] ?? config('bigbluebutton.create.muteOnStart'),
             'allowModsToUnmuteUsers'                 => $input['allowModsToUnmuteUsers'] ?? config('bigbluebutton.create.allowModsToUnmuteUsers'),
             'lockSettingsDisableCam'                 => $input['lockSettingsDisableCam'] ?? config('bigbluebutton.create.lockSettingsDisableCam'),
@@ -436,6 +437,7 @@ class VideoconferenceController extends Controller
             'bannerColor'                            => $input['bannerColor'] ?? $videoconference->bannerColor,
             'logo'                                   => $input['logo'] ?? $videoconference->logo,
             'copyright'                              => $input['copyright'] ?? $videoconference->copyright,
+            'forceLogin'                             => $input['forceLogin'] ?? $videoconference->forceLogin,
             'muteOnStart'                            => $input['muteOnStart'] ?? $videoconference->muteOnStart,
             'allowModsToUnmuteUsers'                 => $input['allowModsToUnmuteUsers'] ?? $videoconference->allowModsToUnmuteUsers,
             'lockSettingsDisableCam'                 => $input['lockSettingsDisableCam'] ?? $videoconference->lockSettingsDisableCam,
@@ -459,7 +461,6 @@ class VideoconferenceController extends Controller
             'medium_id'                              => $input['medium_id'] ?? null,
             'webcamsOnlyForModerator'                => $input['webcamsOnlyForModerator'] ?? $videoconference->webcamsOnlyForModerator,
             'anyoneCanStart'                         => $input['anyoneCanStart'] ?? $videoconference->anyoneCanStart,
-
             'owner_id' => is_admin() ? $input['owner_id'] : auth()->user()->id,
         ]);
         $videoconference->save();
@@ -562,6 +563,7 @@ class VideoconferenceController extends Controller
                 'bannerColor'                            => ['sometimes', 'string', 'regex:' . Regex::HEX_COLOR->value],
                 'logo'                                   => 'sometimes|nullable|url',
                 'copyright'                              => 'sometimes|string|nullable',
+                'forceLogin'                             => 'sometimes|boolean',
                 'muteOnStart'                            => 'sometimes|boolean',
                 'allowModsToUnmuteUsers'                 => 'sometimes|boolean',
                 'lockSettingsDisableCam'                 => 'sometimes|boolean',

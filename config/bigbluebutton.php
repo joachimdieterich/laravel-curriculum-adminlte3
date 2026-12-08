@@ -176,6 +176,14 @@ return [
         'copyright'                          => null,
 
         /**
+         * Custom Curriculum-specific setting
+         * Setting forceLogin=true will require users to log in before joining the meeting.
+         * 
+         * var @bool
+         */
+        'forceLogin'                         => false,
+
+        /**
          * Setting muteOnStart=true will mute all users when the meeting starts. (added 2.0).
          *
          * var @bool

@@ -216,7 +216,7 @@ class Group extends Model
     public function isAccessible(): bool
     {
         return auth()->user()->groups->contains($this)
-               or ($this->organization_id == auth()->user()->current_organization_id)
+               or auth()->user()->organizations()->where('organizations.id', $this->organization_id)->exists()
                or is_admin();
     }
 

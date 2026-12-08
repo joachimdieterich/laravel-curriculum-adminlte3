@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('videoconference', function (Blueprint $table) {
+        Schema::table('videoconferences', function (Blueprint $table) {
             $table->boolean('forceLogin')->default(false)->after('copyright');
         });
     }
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('videoconference', function (Blueprint $table) {
-            $table->dropColumn('force_login');
+        Schema::table('videoconferences', function (Blueprint $table) {
+            $table->dropColumn('forceLogin');
         });
     }
 };

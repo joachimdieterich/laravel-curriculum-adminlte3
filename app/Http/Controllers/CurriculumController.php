@@ -263,6 +263,10 @@ class CurriculumController extends Controller
             'owner_id' => auth()->user()->id,
         ]);
         $subscribe->save();
+
+        if ($model === 'App\\Group') {
+            auth()->user()->groups()->syncWithoutDetaching([$group_id => ['evaluator' => true]]);
+        }
     }
 
     public function references()

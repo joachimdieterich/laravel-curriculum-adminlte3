@@ -117,6 +117,14 @@
 
         <template #permissions>
             <Switch
+                id="videoconference-force-login"
+                class="mb-2"
+                label="global.videoconference.fields.forceLogin"
+                v-model="form.forceLogin"
+                helper="global.videoconference.fields.forceLogin_helper"
+            />
+
+            <Switch
                 id="videoconference-mute-on-start"
                 class="mb-2"
                 label="global.videoconference.fields.muteOnStart"
@@ -128,14 +136,6 @@
                 class="mb-2"
                 label="global.videoconference.ASK_MODERATOR"
                 v-model="askModerator"
-            />
-
-            <Switch
-                id="videoconference-force-login"
-                class="mb-2"
-                label="global.videoconference.fields.forceLogin"
-                v-model="form.forceLogin"
-                helper="global.videoconference.fields.forceLogin_helper"
             />
 
             <Switch

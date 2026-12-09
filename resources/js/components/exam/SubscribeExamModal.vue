@@ -68,7 +68,7 @@ export default {
         submit() {
             let test = this.options.find(t => t.id == this.form.exam_id);
 
-            this.sendCreateExamRequest(test.tool, test.id, test.nameLong, this.form.group_id);
+            this.sendCreateExamRequest(test.tool, test.id, test.nameLong, this.group_id ?? this.form.group_id);
         },
         async sendCreateExamRequest(tool, test_id, test_name, group_id) {
             await axios.post('/exams', {'tool': tool, 'test_id': test_id, 'test_name': test_name, 'group_id': group_id})
@@ -82,9 +82,6 @@ export default {
                     this.$emit('failedNotification', e)
                 });
         }
-    },
-    mounted() {
-        this.form.group_id = this.group_id;
     },
 }
 </script>

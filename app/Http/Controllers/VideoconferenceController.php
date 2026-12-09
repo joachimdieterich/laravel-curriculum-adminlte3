@@ -229,7 +229,7 @@ class VideoconferenceController extends Controller
             ->with(compact('videoconference'));
     }
 
-    private function isModerator(Videoconference $videoconference) // todo: -> better wording canStart -> means not is moderator
+    private function isModerator(Videoconference $videoconference): bool
     {
         // since token-subscriptions are owned by the guest-user, we won't allow every guest to be a moderator
         // just because a token is set with the editable-flag
@@ -265,11 +265,12 @@ class VideoconferenceController extends Controller
             Authenticator::redirectToOIDC();
         }
 
-        abort_unless((
-            $videoconference->attendeePW == $attendeePW   // start with attendeePW
-            or $videoconference->moderatorPW == $moderatorPW // start with moderatorPW
-        )
-        or $videoconference->isAccessible($token),
+        abort_unless(
+            (
+                $videoconference->attendeePW == $attendeePW // start with attendeePW
+                or $videoconference->moderatorPW == $moderatorPW // start with moderatorPW
+            )
+            || $videoconference->isAccessible($token),
             403, 'global.videoconference.access_denied');
 
         $userName = auth()->user()->fullName();
@@ -291,10 +292,11 @@ class VideoconferenceController extends Controller
         $adapter = new $this->adapter;
 
         // set proper pw
-        if ((auth()->user()->id == $videoconference->owner_id) ||
-            ($videoconference->allJoinAsModerator === true) ||
-            $this->isModerator($videoconference) === true ||
-            $videoconference->moderatorPW == $moderatorPW
+        if (
+            auth()->user()->id == $videoconference->owner_id
+            || $videoconference->allJoinAsModerator
+            || $this->isModerator($videoconference)
+            || $videoconference->moderatorPW == $moderatorPW
         ) {
             $currentPW = $videoconference->moderatorPW;
         } else {
@@ -304,9 +306,7 @@ class VideoconferenceController extends Controller
         if (! $adapter->isMeetingRunning([
             'server'    => $videoconference->server,
             'meetingID' => $videoconference->meetingID,
-        ])
-        ) {
-
+        ])) {
             if ((auth()->user()->id == $videoconference->owner_id) ||
                 ($videoconference->allJoinAsModerator === true) ||
                 $this->isModerator($videoconference) === true ||

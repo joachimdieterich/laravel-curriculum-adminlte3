@@ -274,7 +274,8 @@ class VideoconferenceController extends Controller
 
         $userName = auth()->user()->fullName();
 
-        if ((auth()->user()->role()->id == 8) || ($input['userName'] != $userName)) {
+        // authenticated students should never be able to set their name to something else
+        if (auth()->user()->id == config('app.guest_user_id') || is_teacher()) {
             $userName = $input['userName'] ?? auth()->user()->fullName();
         }
 

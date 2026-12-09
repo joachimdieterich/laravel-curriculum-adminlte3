@@ -207,7 +207,7 @@ class VideoconferenceController extends Controller
         $moderatorPW = isset($input['moderatorPW']) ? $input['moderatorPW'] : null;
 
         if ($videoconference->forceLogin && (auth()->user() === null || auth()->user()->id == config('app.guest_user_id'))) {
-            app(Authenticator::class)->redirectToOIDC();
+            Authenticator::redirectToOIDC();
         }
 
         abort_unless((
@@ -262,7 +262,7 @@ class VideoconferenceController extends Controller
         $attendeePW  = $input['attendeePW'] ?? $videoconference->attendeePW;
 
         if ($videoconference->forceLogin && (auth()->user() === null || auth()->user()->id == config('app.guest_user_id'))) {
-            app(Authenticator::class)->redirectToOIDC();
+            Authenticator::redirectToOIDC();
         }
 
         abort_unless((

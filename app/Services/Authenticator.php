@@ -49,7 +49,7 @@ class Authenticator
         }
     }
 
-    public function redirectToOIDC($allow_guest = false): void
+    public static function redirectToOIDC($allow_guest = false): void
     {
         $oidc = new OpenIDConnectClient(
             config('app.oidc_host'),

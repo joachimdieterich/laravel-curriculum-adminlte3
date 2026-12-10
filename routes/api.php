@@ -115,6 +115,7 @@ Route::group([
         Route::get('moodle/groups', 'MoodleApiController@getGroups');
         Route::get('moodle/course', 'MoodleApiController@getCourse');
         Route::post('moodle/groups/enrol', 'MoodleApiController@enrolToGroup');
+        Route::delete('moodle/groups/delete', 'MoodleApiController@deleteGroup');
         Route::post('moodle/users/enrol', 'MoodleApiController@enrolUsers');
         Route::post('moodle/users/expel', 'MoodleApiController@expelUsers');
 
@@ -122,5 +123,4 @@ Route::group([
         Route::post('kanbans/{kanban}/expel', 'KanbansApiController@expelFromKanban');
         Route::get('kanbans/{kanban}/subscriptions', 'KanbansApiController@subscriptions');
         Route::apiResource('kanbans', 'KanbansApiController');
-
     });

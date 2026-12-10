@@ -268,6 +268,22 @@ class MoodleApiController extends Controller
 
         return response()->json($response);
     }
+    public function deleteGroup(Request $request)
+    {
+        if (getOAuthClientId() !== (int)\App\Config::where('key', 'moodle-client-id')->first()?->value) {
+            return response()->json(['error' => 'Method not allowed'], 403);
+        }
+
+        $validator = Validator::make(request()->all(), [
+            'common_name' => 'required|string|exists:groups',
+        ]);
+
+        if ($validator->fails()) return response()->json($validator->messages(), 404);
+
+        $common_name = $validator->validated()['common_name'];
+
+        return response()->json(Group::where('common_name', $common_name)->first()->delete());
+    }
 
     public function enrolUsers(Request $request)
     {

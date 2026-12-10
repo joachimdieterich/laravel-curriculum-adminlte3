@@ -333,7 +333,7 @@ namespace App\Http\Controllers\Api\V1\OpenApiDefinitions;
  * 
  * @OA\Delete(
  *     path="/moodle/groups/delete",
- *     operationId="deleteGroup",
+ *     operationId="deleteMoodleGroup",
  *     tags={"Moodle v1"},
  *     summary="Delete a group by common_name",
  *     security={

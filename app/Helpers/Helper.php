@@ -10,6 +10,7 @@ use Firebase\JWT\Key;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Yajra\DataTables\DataTables;
 
 if (! function_exists('getEntriesForSelect2ByModel')) {
@@ -218,23 +219,33 @@ if (! function_exists('getSubscribedModels')) {
             $model = $model::query();
         }
 
-        $model->where(function ($q) use ($withOwned) {
-            $q->whereHas('subscriptions', function ($q) {
-                $q->where(function ($q) {
-                    $q->where('subscribable_type', 'App\\User')
-                        ->where('subscribable_id', auth()->user()->id);
-                })->orWhere(function ($q) {
-                    $q->where('subscribable_type', 'App\\Group')
-                        ->whereIn('subscribable_id', auth()->user()->groups()->pluck('groups.id'));
-                })
-                    ->orWhere(function ($q) {
+        $hasDueDate = Schema::hasColumn($model->getModel()->subscriptions()->getRelated()->getTable(), 'due_date');
+
+        $model->where(function ($query) use ($withOwned, $hasDueDate) {
+            $query->whereHas('subscriptions', function ($subquery) use ($hasDueDate) {
+                if ($hasDueDate) {
+                    $subquery->where(function ($dateQuery) {
+                        $dateQuery->where('due_date', '>=', now())
+                            ->orWhereNull('due_date');
+                    });
+                }
+
+                $subquery->where(function ($subscribableQuery) {
+                    $subscribableQuery->where([
+                        'subscribable_type' => 'App\\User',
+                        'subscribable_id'   => auth()->user()->id,
+                    ])->orWhere(function ($q) {
+                        $q->where('subscribable_type', 'App\\Group')
+                            ->whereIn('subscribable_id', auth()->user()->groups()->pluck('groups.id'));
+                    })->orWhere(function ($q) {
                         $q->where('subscribable_type', 'App\\Organization')
                             ->whereIn('subscribable_id', auth()->user()->organizations()->pluck('organizations.id'));
                     });
+                });
             });
 
             if ($withOwned) {
-                $q->orWhere('owner_id', auth()->user()->id);
+                $query->orWhere('owner_id', auth()->user()->id);
             }
         });
 

@@ -260,7 +260,7 @@ class KanbanController extends Controller
     {
         $input = $this->validateRequest();
 
-        $subscription = KanbanSubscription::where('sharing_token', $input['sharing_token'])->get()->first();
+        $subscription = KanbanSubscription::where('sharing_token', $input['sharing_token'])->first();
 
         if (! isset($subscription)) {
             abort(410, 'global.token_deleted');

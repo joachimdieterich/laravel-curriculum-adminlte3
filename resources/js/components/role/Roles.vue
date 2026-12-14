@@ -22,7 +22,7 @@
                     <i class="fa fa-user-tag"></i>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="checkPermission('is_admin')"
                         :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.role.edit', callback: () => editRole(role) },

@@ -22,7 +22,7 @@
                     <i class="fa fa-university"></i>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="checkPermission('is_admin')"
                         :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.organizationType.edit', callback: () => editOrganizationType(organizationType) },

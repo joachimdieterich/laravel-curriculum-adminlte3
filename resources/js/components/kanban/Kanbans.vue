@@ -51,7 +51,7 @@
                     <i class="fa fa-2x fa-columns"></i>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="!subscribable || isTeacher"
                                     :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.kanban.edit', callback: () => editKanban(kanban), condition: ownerOrAdmin(kanban) },

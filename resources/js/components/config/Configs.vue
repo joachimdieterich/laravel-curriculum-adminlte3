@@ -25,7 +25,7 @@
                     <i class="fa fa-key"></i>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="checkPermission('is_admin')"
                         :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.config.edit', callback: () => editConfig(config) },

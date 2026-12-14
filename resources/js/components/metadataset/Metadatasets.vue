@@ -23,7 +23,7 @@
                     <i class="fa fa-metadataset-location-dot pt-2"></i>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="checkPermission('is_admin')"
                         :entries="[
                             { icon: 'fa-trash', label: 'global.metadataset.delete', callback: () => confirmItemDelete(metadataset), class: 'text-danger' },

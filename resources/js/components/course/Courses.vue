@@ -40,7 +40,7 @@
                     ></i>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="checkPermission('course_delete')"
                         :entries="[
                             { icon: 'fa-unlink', label: 'global.course.expel', callback: () => confirmItemDelete(course), class: 'text-danger' },

@@ -71,7 +71,7 @@
                         <i class="fa" :class="user.evaluator ? 'fa-user-check' : 'fa-user'"></i>
                     </template>
 
-                    <template #dropdown-alt>
+                    <template #dropdown>
                         <DropdownButton v-if="(subscribable && checkPermission('group_enrolment')) || checkPermission('is_admin')"
                             :entries="[
                                 { icon: 'fa-pencil-alt', label: 'global.user.edit', callback: () => editUser(user) },

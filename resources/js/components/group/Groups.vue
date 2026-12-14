@@ -61,7 +61,7 @@
                     <i class="fa fa-layer-group"></i>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="checkPermission('is_admin')"
                         :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.group.edit', callback: () => editGroup(group) },

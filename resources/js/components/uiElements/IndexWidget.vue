@@ -79,7 +79,7 @@
                                @mark-status-changed="(newStatus) => handleMarkStatusChanged(newStatus, item)"
                     />
                 </slot>
-                <slot name="dropdown-alt"></slot>
+                <slot name="dropdown"></slot>
             </div>
         </a>
     </div>

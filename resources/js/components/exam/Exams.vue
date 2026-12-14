@@ -79,7 +79,7 @@
                     </div>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton
                         :entries="[
                             { icon: 'fa-ranking-star', label: 'global.exam.to_overview', callback: () => openExam(exam) },

@@ -75,7 +75,7 @@
                     </span>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton
                         :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.curriculum.edit', callback: () => editCurriculum(curriculum), condition: ownerOrAdmin(curriculum), permission: 'curriculum_edit' },

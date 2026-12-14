@@ -99,7 +99,7 @@
                     <i class="fa fa-map-location-dot"></i>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="ownerOrAdmin(map) && checkPermission('plan_delete')"
                         :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.map.edit', callback: () => editMap(map) },

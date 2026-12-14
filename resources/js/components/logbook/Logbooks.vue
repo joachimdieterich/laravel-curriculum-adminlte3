@@ -110,7 +110,7 @@
                         :class="logbook.css_icon"
                     ></i>
                 </template>
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="ownerOrAdmin(logbook) || (subscribable && isTeacher)"
                         :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.logbook.edit', callback: () => editLogbook(logbook) },

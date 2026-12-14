@@ -23,7 +23,7 @@
                     <i class="fa fa-unlock-alt"></i>
                 </template>
 
-                <template #dropdown-alt>
+                <template #dropdown>
                     <DropdownButton v-if="checkPermission('is_admin')"
                         :entries="[
                             { icon: 'fa-pencil-alt', label: 'global.permission.edit', callback: () => editPermission(permission) },

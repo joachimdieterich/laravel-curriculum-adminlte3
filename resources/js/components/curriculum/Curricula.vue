@@ -81,6 +81,7 @@
                             { icon: 'fa-pencil-alt', label: 'global.curriculum.edit', callback: () => editCurriculum(curriculum), condition: ownerOrAdmin(curriculum), permission: 'curriculum_edit' },
                             { icon: 'fa-tag', label: 'global.tag.title', callback: () => manageTags(curriculum), permission: 'tag_access' },
                             { icon: 'fa-share-alt', label: 'global.curriculum.share', callback: () => shareCurriculum(curriculum), condition: ownerOrAdmin(curriculum) },
+                            { icon: 'fa-copy', label: 'global.curriculum.copy', callback: () => confirmCurriculumCopy(curriculum), condition: curriculum.type_id === 1 && checkPermission('is_teacher') },
                             { slot: 'hide' },
                             { hr: true, condition: ownerOrAdmin(curriculum) },
                             { icon: 'fa-trash', label: 'global.curriculum.delete', callback: () => confirmItemDelete(curriculum), condition: ownerOrAdmin(curriculum), permission: 'curriculum_delete', class: 'text-danger' },
@@ -124,6 +125,26 @@
                     destroy();
                 }"
             />
+            <ConfirmModal
+                :showConfirm="showCopy"
+                :title="trans('global.curriculum.copy')"
+                @close="showCopy = false"
+                @confirm="() => {
+                    showCopy = false;
+                    copyCurriculum(this.currentCurriculum);
+                }"
+            >
+                <template #body>
+                    <div class="p-3">
+                        <p>{{ trans('global.curriculum.copy_helper') }}</p>
+                        <Switch
+                            id="curriculum-copy-with-media"
+                            :label="trans('global.curriculum.copy_with_media')"
+                            v-model="currentCurriculum.copy_with_media"
+                        />
+                    </div>
+                </template>
+            </ConfirmModal>
         </Teleport>
     </div>
 </template>
@@ -138,6 +159,7 @@ import SubscribeModal from "../subscription/SubscribeModal.vue";
 import CurriculumModal from "./CurriculumModal.vue";
 import Favourite from "../tag/Favourite.vue";
 import Hide from "../tag/Hide.vue";
+import Switch from "../forms/Switch.vue";
 import useTaggableDataTable from "../tag/useTaggableDataTable.js";
 import TabList from "../uiElements/TabList.vue";
 import TagComponentModal from "../tag/TagComponentModal.vue";
@@ -149,6 +171,7 @@ export default {
         TagComponentModal,
         TabList,
         Hide,
+        Switch,
         Favourite,
         IndexWidget,
         DropdownButton,
@@ -170,6 +193,7 @@ export default {
             curricula: [],
             subscriptions: {},
             showConfirm: false,
+            showCopy: false,
             currentCurriculum: {},
             columns: [
                 {title: 'id', data: 'id'},
@@ -202,6 +226,21 @@ export default {
                 shareWithToken: true,
                 canEditCheckbox: true,
             });
+        },
+        confirmCurriculumCopy(curriculum) {
+            this.currentCurriculum = curriculum;
+            this.currentCurriculum.copy_with_media = false;
+            this.showCopy = true;
+        },
+        copyCurriculum(curriculum) {
+            axios.post('/curricula/' + curriculum.id + '/copy')
+                .then(res => {
+                    this.curricula.push(res.data);
+                })
+                .catch(e => {
+                    this.toast.error(this.errorMessage(e));
+                    console.log(e.response);
+                });
         },
         setFilter(filter) {
             this.filter = filter;

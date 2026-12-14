@@ -41,14 +41,20 @@
             </button>
         </span>
 
-        <DropdownButton v-if="edit_settings && (type == 'terminal' || type == 'enabling')"
-            :objective.sync="objective"
-            :textcolor="textcolor"
+        <DropdownButton v-if="edit_settings"
+            :icon="'fa-caret-down'"
+            :entries="[
+                { icon: 'fa-pencil', label: 'global.' + type + 'Objective.edit', callback: () => editObjective() },
+                ...(type === 'terminal' ? [{ icon: 'fa-repeat', label: 'global.terminalObjective.move_to_curriculum', callback: () => moveObjective() }] : []),
+                { hr: true },
+                { icon: 'fa-trash', label: 'global.' + type + 'Objective.delete', callback: () => emitDeleteEvent(), class: 'text-danger' },
+            ]"
+            :color="type === 'terminal' ? textcolor : '#ffffff'"
         />
     </div>
 </template>
 <script>
-import DropdownButton from './DropdownButton.vue';
+import DropdownButton from '../uiElements/DropdownButton.vue';
 
 export default {
     props: {
@@ -98,6 +104,18 @@ export default {
                     this.toast.error(this.errorMessage(e));
                     console.log(e);
                 });
+        },
+        editObjective() {
+            this.globalStore.showModal(this.type + '-objective-modal', this.objective);
+        },
+        moveObjective() {
+            this.globalStore.showModal('move-' + this.type + '-objective-modal', this.objective);
+        },
+        emitDeleteEvent() {
+            this.$eventHub.emit('confirm-objective-delete', {
+                model: this.type + 'Objective',
+                objective: this.objective,
+            });
         },
     },
     computed: {

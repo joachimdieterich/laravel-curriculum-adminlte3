@@ -24,7 +24,9 @@
                     </button>
                 </div>
                 <div class="modal-body bg-white">
-                    <div class="p-3" v-html="description"></div>
+                    <slot name="body">
+                        <div class="p-3" v-html="description"></div>
+                    </slot>
                 </div>
                 <div class="modal-footer">
                     <span class="pull-right">

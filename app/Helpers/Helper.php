@@ -395,6 +395,36 @@ if (! function_exists('getDataTableWithEntries')) {
     }
 }
 
+if (! function_exists('copyMediumSubscription')) {
+    /**
+     * helper function to copy a MediumSubscription to another model
+     * 
+     * @param  MediumSubscription  $subscription
+     * @param  string  $model  the model class to copy the subscription to (e.g. 'App\\Kanban')
+     * @param  int  $modelId  the id of the model to copy the subscription to
+     */
+    function copyMediumSubscription(MediumSubscription $subscription, string $model, int $modelId): void
+    {
+        $usage = null;
+
+        // if Medium is external, we need to create a new usage
+        if (! is_null($subscription->additional_data)) {
+            $usage = app(App\Plugins\Repositories\edusharing\Edusharing::class)->createUsage(
+                $model,
+                $modelId,
+                $subscription->additional_data['nodeId'],
+                $subscription->medium()->pluck('owner_id')->first()
+            );
+        }
+
+        $subscription->replicate()->fill([
+            'subscribable_id' => $modelId,
+            'owner_id'        => auth()->user()->id,
+            'additional_data' => $usage,
+        ])->save();
+    }
+}
+
 if (! function_exists('format_select_input')) {
 
     /**

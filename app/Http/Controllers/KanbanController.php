@@ -6,8 +6,6 @@ use App\Http\Requests\Tags\FavouriteModelRequest;
 use App\Http\Requests\Tags\HideModelRequest;
 use App\Kanban;
 use App\KanbanSubscription;
-use App\MediumSubscription;
-use App\Plugins\Repositories\edusharing\Edusharing;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Gate;
@@ -292,7 +290,7 @@ class KanbanController extends Controller
 
         if ($kanban->medium_id) {
             try {
-                $this->copyMediumSubscription($kanban->medium->subscriptions()->first(), 'App\\Kanban', $kanbanCopy->id);
+                copyMediumSubscription($kanban->medium->subscriptions()->first(), 'App\\Kanban', $kanbanCopy->id);
             } catch (\Throwable) {
                 $kanbanCopy->update(['medium_id' => null]);
             }
@@ -316,7 +314,7 @@ class KanbanController extends Controller
 
                 foreach ($item->mediaSubscriptions as $mediumSubscription) {
                     try {
-                        $this->copyMediumSubscription($mediumSubscription, 'App\\KanbanItem', $itemCopy->id);
+                        copyMediumSubscription($mediumSubscription, 'App\\KanbanItem', $itemCopy->id);
                     } catch (\Throwable) {
                     }
                 }
@@ -324,27 +322,6 @@ class KanbanController extends Controller
         }
 
         return $kanbanCopy;
-    }
-
-    protected function copyMediumSubscription(MediumSubscription $subscription, string $model, int $modelId): void
-    {
-        $usage = null;
-
-        // if Medium is external, we need to create a new usage
-        if (! is_null($subscription->additional_data)) {
-            $usage = app(Edusharing::class)->createUsage(
-                $model,
-                $modelId,
-                $subscription->additional_data['nodeId'],
-                $subscription->medium()->pluck('owner_id')->first()
-            );
-        }
-
-        $subscription->replicate()->fill([
-            'subscribable_id' => $modelId,
-            'owner_id'        => auth()->user()->id,
-            'additional_data' => $usage,
-        ])->save();
     }
 
     protected function validateRequest()

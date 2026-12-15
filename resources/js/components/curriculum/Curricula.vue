@@ -233,6 +233,10 @@ export default {
             this.currentCurriculum = curriculum;
             this.copyWithmedia = false;
             this.showCopy = true;
+
+            setTimeout(() => {
+                this.enableTooltips();
+            }, 100);
         },
         copyCurriculum(curriculum) {
             axios.post('/curricula/' + curriculum.id + '/copy', { copyWithMedia: this.copyWithmedia })

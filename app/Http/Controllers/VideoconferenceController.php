@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Tags\FavouriteModelRequest;
 use App\Http\Requests\Tags\HideModelRequest;
 use App\Interfaces\VideoconferenceInterface;
+use App\Services\Authenticator;
 use App\Services\Regex;
 use App\User;
 use App\Videoconference;
@@ -133,7 +134,7 @@ class VideoconferenceController extends Controller
         ]);
 
         $meetingID       = $input['meetingID'] ?? Str::uuid();
-        $videoconference = Videoconference::updateOrCreate([
+        $videoconference = Videoconference::create([
             'meetingID'                              => $meetingID,
             'meetingName'                            => $input['meetingName'],
             'attendeePW'                             => $input['attendeePW'] ?? Hash::make(Str::random(8)),
@@ -154,6 +155,7 @@ class VideoconferenceController extends Controller
             'bannerColor'                            => $input['bannerColor'] ?? config('bigbluebutton.create.bannerColor'),
             'logo'                                   => $input['logo'] ?? config('bigbluebutton.create.logo'),
             'copyright'                              => $input['copyright'] ?? config('bigbluebutton.create.copyright'),
+            'forceLogin'                             => $input['forceLogin'] ?? config('bigbluebutton.create.forceLogin'),
             'muteOnStart'                            => $input['muteOnStart'] ?? config('bigbluebutton.create.muteOnStart'),
             'allowModsToUnmuteUsers'                 => $input['allowModsToUnmuteUsers'] ?? config('bigbluebutton.create.allowModsToUnmuteUsers'),
             'lockSettingsDisableCam'                 => $input['lockSettingsDisableCam'] ?? config('bigbluebutton.create.lockSettingsDisableCam'),
@@ -204,6 +206,10 @@ class VideoconferenceController extends Controller
         $attendeePW  = isset($input['attendeePW']) ? $input['attendeePW'] : null;
         $moderatorPW = isset($input['moderatorPW']) ? $input['moderatorPW'] : null;
 
+        if ($videoconference->forceLogin && (auth()->user() === null || auth()->user()->id == config('app.guest_user_id'))) {
+            Authenticator::redirectToOIDC();
+        }
+
         abort_unless((
             $videoconference->attendeePW == $attendeePW
             or $videoconference->moderatorPW == $moderatorPW
@@ -211,7 +217,7 @@ class VideoconferenceController extends Controller
         or $videoconference->isAccessible($token),
             403, 'global.videoconference.access_denied');
 
-        $videoconference = $videoconference->withoutRelations(['subscriptions'])->load(['media.license', 'owner']);
+        $videoconference = $videoconference->withoutRelations()->load(['media.license', 'owner']);
 
         if ($this->isModerator($videoconference) or ($videoconference->moderatorPW == $moderatorPW)) {
             $videoconference->editable = true; // hack moderation flag
@@ -223,7 +229,7 @@ class VideoconferenceController extends Controller
             ->with(compact('videoconference'));
     }
 
-    private function isModerator(Videoconference $videoconference) // todo: -> better wording canStart -> means not is moderator
+    private function isModerator(Videoconference $videoconference): bool
     {
         // since token-subscriptions are owned by the guest-user, we won't allow every guest to be a moderator
         // just because a token is set with the editable-flag
@@ -254,16 +260,23 @@ class VideoconferenceController extends Controller
         $token       = $input['sharing_token'] ?? null;
         $moderatorPW = $input['moderatorPW'] ?? '';
         $attendeePW  = $input['attendeePW'] ?? $videoconference->attendeePW;
-        abort_unless((
-            $videoconference->attendeePW == $attendeePW   // start with attendeePW
-            or $videoconference->moderatorPW == $moderatorPW // start with moderatorPW
-        )
-        or $videoconference->isAccessible($token),
+
+        if ($videoconference->forceLogin && (auth()->user() === null || auth()->user()->id == config('app.guest_user_id'))) {
+            Authenticator::redirectToOIDC();
+        }
+
+        abort_unless(
+            (
+                $videoconference->attendeePW == $attendeePW // start with attendeePW
+                or $videoconference->moderatorPW == $moderatorPW // start with moderatorPW
+            )
+            || $videoconference->isAccessible($token),
             403, 'global.videoconference.access_denied');
 
         $userName = auth()->user()->fullName();
 
-        if ((auth()->user()->role()->id == 8) || ($input['userName'] != $userName)) {
+        // authenticated students should never be able to set their name to something else
+        if (auth()->user()->id == config('app.guest_user_id') || is_teacher()) {
             $userName = $input['userName'] ?? auth()->user()->fullName();
         }
 
@@ -279,10 +292,11 @@ class VideoconferenceController extends Controller
         $adapter = new $this->adapter;
 
         // set proper pw
-        if ((auth()->user()->id == $videoconference->owner_id) ||
-            ($videoconference->allJoinAsModerator === true) ||
-            $this->isModerator($videoconference) === true ||
-            $videoconference->moderatorPW == $moderatorPW
+        if (
+            auth()->user()->id == $videoconference->owner_id
+            || $videoconference->allJoinAsModerator
+            || $this->isModerator($videoconference)
+            || $videoconference->moderatorPW == $moderatorPW
         ) {
             $currentPW = $videoconference->moderatorPW;
         } else {
@@ -292,9 +306,7 @@ class VideoconferenceController extends Controller
         if (! $adapter->isMeetingRunning([
             'server'    => $videoconference->server,
             'meetingID' => $videoconference->meetingID,
-        ])
-        ) {
-
+        ])) {
             if ((auth()->user()->id == $videoconference->owner_id) ||
                 ($videoconference->allJoinAsModerator === true) ||
                 $this->isModerator($videoconference) === true ||
@@ -426,6 +438,7 @@ class VideoconferenceController extends Controller
             'bannerColor'                            => $input['bannerColor'] ?? $videoconference->bannerColor,
             'logo'                                   => $input['logo'] ?? $videoconference->logo,
             'copyright'                              => $input['copyright'] ?? $videoconference->copyright,
+            'forceLogin'                             => $input['forceLogin'] ?? $videoconference->forceLogin,
             'muteOnStart'                            => $input['muteOnStart'] ?? $videoconference->muteOnStart,
             'allowModsToUnmuteUsers'                 => $input['allowModsToUnmuteUsers'] ?? $videoconference->allowModsToUnmuteUsers,
             'lockSettingsDisableCam'                 => $input['lockSettingsDisableCam'] ?? $videoconference->lockSettingsDisableCam,
@@ -449,7 +462,6 @@ class VideoconferenceController extends Controller
             'medium_id'                              => $input['medium_id'] ?? null,
             'webcamsOnlyForModerator'                => $input['webcamsOnlyForModerator'] ?? $videoconference->webcamsOnlyForModerator,
             'anyoneCanStart'                         => $input['anyoneCanStart'] ?? $videoconference->anyoneCanStart,
-
             'owner_id' => is_admin() ? $input['owner_id'] : auth()->user()->id,
         ]);
         $videoconference->save();
@@ -552,6 +564,7 @@ class VideoconferenceController extends Controller
                 'bannerColor'                            => ['sometimes', 'string', 'regex:' . Regex::HEX_COLOR->value],
                 'logo'                                   => 'sometimes|nullable|url',
                 'copyright'                              => 'sometimes|string|nullable',
+                'forceLogin'                             => 'sometimes|boolean',
                 'muteOnStart'                            => 'sometimes|boolean',
                 'allowModsToUnmuteUsers'                 => 'sometimes|boolean',
                 'lockSettingsDisableCam'                 => 'sometimes|boolean',

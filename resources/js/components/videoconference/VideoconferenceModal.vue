@@ -117,6 +117,14 @@
 
         <template #permissions>
             <Switch
+                id="videoconference-force-login"
+                class="mb-2"
+                label="global.videoconference.fields.forceLogin"
+                v-model="form.forceLogin"
+                helper="global.videoconference.fields.forceLogin_helper"
+            />
+
+            <Switch
                 id="videoconference-mute-on-start"
                 class="mb-2"
                 label="global.videoconference.fields.muteOnStart"
@@ -366,6 +374,7 @@ export default {
                 color: '#F2C511',
                 logo: null,
                 copyright: '',
+                forceLogin: false,
                 muteOnStart: false,
                 allowModsToUnmuteUsers: false,
                 lockSettingsDisableCam: false,
@@ -455,6 +464,8 @@ export default {
                     .then(response => this.servers = response.data)
                     .catch(e => console.log(e));
             }
+
+            setTimeout(() => this.enableTooltips(), 100);
         },
         postProcessing() {
             this.form.meetingName = this.form.title;

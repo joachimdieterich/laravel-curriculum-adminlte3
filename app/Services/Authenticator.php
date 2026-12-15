@@ -3,11 +3,10 @@
 namespace App\Services;
 
 use App\Curriculum;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Jumbojett\OpenIDConnectClient;
 use Throwable;
-use URL;
 
 class Authenticator
 {
@@ -21,7 +20,7 @@ class Authenticator
 
         if ($user_id === null || $user_id == config('app.guest_user_id')) {
             if (config('app.env') == 'local') {
-                throw new HttpResponseException(redirect()->route('login'));
+                return; // allow access for local development
             }
 
             $allow_guest = $request->has('sharing_token')
@@ -45,39 +44,45 @@ class Authenticator
 
             // skip authentication if authenticated as guest and guest access is allowed
             if (! $allow_guest || $user_id != config('app.guest_user_id')) {
-                $oidc = new OpenIDConnectClient(
-                    config('app.oidc_host'),
-                    config('app.oidc_client_id'),
-                    config('app.oidc_client_secret')
-                );
-
-                // we need to use PHP's session-handler, because of the OIDC-library
-                // if we use Laravel's session-handler, the value will not be accessible later,
-                // because the session will have changed for some reason
-                if (session_status() === PHP_SESSION_NONE) {
-                    session_start();
-                }
-                // store current URL to redirect back after authentication-callback
-                if (! isset($_SESSION['redirect_to'])) {
-                    $_SESSION['redirect_to'] = URL::full();
-                }
-
-                // $oidc->setCodeChallengeMethod('S256'); // PKCE
-
-                // if resource is accessible for guests, request silent authentication
-                if ($allow_guest) {
-                    $oidc->addAuthParam(['prompt' => 'none']);
-                }
-
-                // this will call the authorization endpoint and redirect to our OIDC-handling route
-                $oidc->setRedirectURL(config('app.url') . '/oidc');
-
-                try {
-                    $oidc->authenticate();
-                } catch (Throwable) {
-                    abort(503, 'global.error.oidc');
-                }
+                self::redirectToOIDC($allow_guest);
             }
+        }
+    }
+
+    public static function redirectToOIDC($allow_guest = false): void
+    {
+        $oidc = new OpenIDConnectClient(
+            config('app.oidc_host'),
+            config('app.oidc_client_id'),
+            config('app.oidc_client_secret')
+        );
+
+        // we need to use PHP's session-handler, because of the OIDC-library
+        // if we use Laravel's session-handler, the value will not be accessible later,
+        // because the session will have changed for some reason
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        // store current URL to redirect back after authentication-callback
+        if (! isset($_SESSION['redirect_to'])) {
+            $_SESSION['redirect_to'] = URL::full();
+        }
+
+        // $oidc->setCodeChallengeMethod('S256'); // PKCE
+
+        // if resource is accessible for guests, request silent authentication
+        if ($allow_guest) {
+            $oidc->addAuthParam(['prompt' => 'none']);
+        }
+
+        // this will call the authorization endpoint and redirect to our OIDC-handling route
+        $oidc->setRedirectURL(config('app.url') . '/oidc');
+
+        try {
+            $oidc->authenticate();
+        } catch (Throwable) {
+            abort(503, 'global.error.oidc');
         }
     }
 }

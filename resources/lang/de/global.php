@@ -676,6 +676,7 @@ return [
         'copy'             => 'Curriculum kopieren',
         'copy_helper'      => 'Wollen Sie das Curriculum kopieren?',
         'copy_with_media'  => 'Verknüpfte Medien mitkopieren',
+        'copy_media_note'  => 'Je nach Anzahl der verknüpften Medien kann das Kopieren einige Zeit in Anspruch nehmen!',
         'import'           => 'Curriculum importieren',
         'export'           => 'Curriculum exportieren',
         'print'            => 'Curriculum drucken',

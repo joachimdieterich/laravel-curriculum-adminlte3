@@ -140,7 +140,8 @@
                         <Switch
                             id="curriculum-copy-with-media"
                             :label="trans('global.curriculum.copy_with_media')"
-                            v-model="currentCurriculum.copy_with_media"
+                            v-model="copyWithmedia"
+                            helper="global.curriculum.copy_media_note"
                         />
                     </div>
                 </template>
@@ -194,6 +195,7 @@ export default {
             subscriptions: {},
             showConfirm: false,
             showCopy: false,
+            copyWithmedia: false,
             currentCurriculum: {},
             columns: [
                 {title: 'id', data: 'id'},
@@ -229,11 +231,11 @@ export default {
         },
         confirmCurriculumCopy(curriculum) {
             this.currentCurriculum = curriculum;
-            this.currentCurriculum.copy_with_media = false;
+            this.copyWithmedia = false;
             this.showCopy = true;
         },
         copyCurriculum(curriculum) {
-            axios.post('/curricula/' + curriculum.id + '/copy')
+            axios.post('/curricula/' + curriculum.id + '/copy', { copyWithMedia: this.copyWithmedia })
                 .then(res => {
                     this.curricula.push(res.data);
                 })

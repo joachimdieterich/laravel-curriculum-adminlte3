@@ -359,6 +359,62 @@ class CurriculumController extends Controller
         return response($curriculum);
     }
 
+    public function copyCurriculum(Curriculum $curriculum)
+    {
+        abort_unless($curriculum->type_id === 1 && Gate::allows('is_teacher'), 403);
+
+        $copyWithMedia = request()->input('copyWithMedia', false) === true;
+
+        $newCurriculum = $curriculum->replicate()->fill([
+            'title'    => $curriculum->title . date(' [Y.m.d_H:i:s]'),
+            'owner_id' => auth()->user()->id,
+            'type_id'  => 4, // user
+            'uuid'     => $copyWithMedia ? $curriculum->uuid : null,
+        ]);
+        $newCurriculum->save();
+
+        if ($curriculum->medium_id) {
+            try {
+                copyMediumSubscription($curriculum->medium->subscriptions()->first(), 'App\\Curriculum', $newCurriculum->id);
+            } catch (\Throwable) {
+                $newCurriculum->update(['medium_id' => null]);
+            }
+        }
+
+        // copy terminal objectives and enabling objectives
+        foreach ($curriculum->terminalObjectives as $terminalObjective) {
+            $newTerminalObjective = $terminalObjective->replicate()->fill([
+                'curriculum_id' => $newCurriculum->id,
+                'uuid'          => $copyWithMedia ? $terminalObjective->uuid : null,
+            ]);
+            $newTerminalObjective->save();
+
+            foreach ($terminalObjective->mediaSubscriptions as $mediaSubscription) {
+                try {
+                    copyMediumSubscription($mediaSubscription, 'App\\TerminalObjective', $newTerminalObjective->id);
+                } catch (\Throwable) {}
+            }
+
+            foreach ($terminalObjective->enablingObjectives as $enablingObjective) {
+                $newEnablingObjective = $enablingObjective->replicate()->fill([
+                    'terminal_objective_id' => $newTerminalObjective->id,
+                    'uuid'                  => $copyWithMedia ? $enablingObjective->uuid : null,
+                ]);
+                $newEnablingObjective->save();
+
+                foreach ($enablingObjective->mediaSubscriptions as $mediaSubscription) {
+                    try {
+                        copyMediumSubscription($mediaSubscription, 'App\\EnablingObjective', $newEnablingObjective->id);
+                    } catch (\Throwable) {}
+                }
+            }
+        }
+
+        LogController::set(get_class($this) . '@' . __FUNCTION__, $newCurriculum->id);
+
+        return response()->json($newCurriculum);
+    }
+
     /**
      * resets the order of objectives and type to their default (created_at)
      */

@@ -659,6 +659,7 @@ return [
         'copy'             => 'Copy curriculum',
         'copy_helper'      => 'Do you want to copy this curriculum?',
         'copy_with_media'  => 'Copy linked media',
+        'copy_media_note'  => 'Depending on the number of linked media, this may take a while!',
         'import'           => 'Import curriculum',
         'export'           => 'Export curriculum',
         'print'            => 'Print curriculum',

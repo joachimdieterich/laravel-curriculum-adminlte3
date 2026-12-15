@@ -3,7 +3,6 @@
         model="share"
         modalName="subscribe-modal"
         title="global.share"
-        :allow-overflow="true"
         :cancel-label="trans('global.close')"
         :show-save-button="false"
     >

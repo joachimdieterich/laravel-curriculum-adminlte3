@@ -128,6 +128,7 @@
             <ConfirmModal
                 :showConfirm="showCopy"
                 :title="trans('global.curriculum.copy')"
+                css='primary'
                 @close="showCopy = false"
                 @confirm="() => {
                     showCopy = false;

@@ -142,6 +142,7 @@
                     <Media
                         subscribable_type="App\Curriculum"
                         :subscribable_id="curriculum.id"
+                        :editable="(curriculum.type_id !== 1 && settings.edit) || checkPermission('is_admin')"
                         :public="true"
                         format="list"
                     />

@@ -42,8 +42,14 @@
                     </td>
                 </tr>
 
-                <tr>
-                    <td v-if="url == '/mediumSubscriptions' && (editable || checkPermission('is_admin'))"
+                <tr v-if="subscriptions.length === 0">
+                    <td class="text-bold text-center fs-6">
+                        Keine Medien hinterlegt
+                    </td>
+                </tr>
+
+                <tr v-if="url == '/mediumSubscriptions' && (editable || checkPermission('is_admin'))">
+                    <td
                         v-permission="'medium_create'"
                         class="py-2 link-muted text-sm pointer"
                         @click="addMedia()"

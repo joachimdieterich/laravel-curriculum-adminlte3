@@ -151,44 +151,51 @@ class Kanban extends Model implements Broadcastable
         }
         // check for subscriptions if not guest user
         if ($user_id != config('app.guest_user_id')) {
-            $userSubscription         = optional(
-                $this->userSubscriptions()
-                    ->where('subscribable_id', $user_id)
-                    ->first()
-            );
-            $groupSubscription        = optional(
-                $this->groupSubscriptions()
-                    ->whereIn('subscribable_id', auth()->user()->groups->pluck('id'))
-                    ->where('editable', 1)
-                    ->first()
-            );
-            $organizationSubscription = optional(
-                $this->organizationSubscriptions()
-                    ->whereIn('subscribable_id', auth()->user()->organizations->pluck('id'))
-                    ->where('editable', 1)
-                    ->first()
-            );
+            $userSubscription = $this->userSubscriptions()
+                ->where([
+                    'subscribable_id' => $user_id,
+                    'editable'        => 1,
+                ])
+                ->where(function ($query) {
+                    $query->where('due_date', '>=', now())
+                        ->orWhereNull('due_date');
+                })
+                ->exists();
+
+            $groupSubscription = $this->groupSubscriptions()
+                ->whereIn('subscribable_id', auth()->user()->groups->pluck('id'))
+                ->where('editable', 1)
+                ->where(function ($query) {
+                    $query->where('due_date', '>=', now())
+                        ->orWhereNull('due_date');
+                })
+                ->exists();
+
+            $organizationSubscription = $this->organizationSubscriptions()
+                ->whereIn('subscribable_id', auth()->user()->organizations->pluck('id'))
+                ->where('editable', 1)
+                ->where(function ($query) {
+                    $query->where('due_date', '>=', now())
+                        ->orWhereNull('due_date');
+                })
+                ->exists();
         }
 
         if ($token != null) {
-            $tokenSubscription = optional(
-                $this->userSubscriptions()
-                     ->where('sharing_token', $token)
-                     ->first()
-            );
+            $tokenSubscription = $this->userSubscriptions()
+                ->where([
+                    'sharing_token' => $token,
+                    'editable'      => 1,
+                ])
+                ->exists();
         }
 
-        if ($userSubscription->editable ?? false // user enrolled
-            or $tokenSubscription->editable ?? false // token has edit permission
-            or $groupSubscription->editable ?? false // group enrolled
-            or $organizationSubscription->editable ?? false // organization enrolled
-            or $this->owner_id == $user_id
-            or is_admin()
-        ) {
-            return true;
-        } else {
-            return false;
-        }
+        return $userSubscription ?? false // user enrolled
+            || $groupSubscription ?? false // group enrolled
+            || $organizationSubscription ?? false // organization enrolled
+            || $tokenSubscription ?? false // token has edit permission
+            || $this->owner_id == $user_id
+            || is_admin();
     }
 
     private function transformHexColorToRgba($color, $opacity = .7): string

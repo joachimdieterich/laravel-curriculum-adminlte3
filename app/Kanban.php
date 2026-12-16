@@ -149,6 +149,9 @@ class Kanban extends Model implements Broadcastable
         if ($user_id == null) {
             $user_id = auth()->user()->id;
         }
+
+        $userSubscription = $groupSubscription = $organizationSubscription = $tokenSubscription = false;
+
         // check for subscriptions if not guest user
         if ($user_id != config('app.guest_user_id')) {
             $userSubscription = $this->userSubscriptions()
@@ -190,10 +193,10 @@ class Kanban extends Model implements Broadcastable
                 ->exists();
         }
 
-        return $userSubscription ?? false // user enrolled
-            || $groupSubscription ?? false // group enrolled
-            || $organizationSubscription ?? false // organization enrolled
-            || $tokenSubscription ?? false // token has edit permission
+        return $userSubscription // user enrolled
+            || $groupSubscription // group enrolled
+            || $organizationSubscription // organization enrolled
+            || $tokenSubscription // token has edit permission
             || $this->owner_id == $user_id
             || is_admin();
     }

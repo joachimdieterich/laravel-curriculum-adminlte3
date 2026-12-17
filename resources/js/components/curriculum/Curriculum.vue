@@ -145,6 +145,7 @@
                         :editable="(curriculum.type_id !== 1 && settings.edit) || checkPermission('is_admin')"
                         :public="true"
                         format="list"
+                        :blacklist="[curriculum.medium_id]"
                     />
                 </div>
             </div>

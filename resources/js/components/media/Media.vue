@@ -1,66 +1,42 @@
 <template>
 <div>
-    <div v-if="format == 'list'">
-        <table
-            id="sidebar_media_datatable"
-            class="table table-hover datatable media_table"
-        >
-            <tbody>
-                <tr v-for="subscription in subscriptions">
-                    <td
-                        style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100px;"
-                        class="link-muted text-sm px-2 pointer"
-                        @click="show(subscription.medium)"
-                    >
-                        <i
-                            class="pe-2"
-                           :class="[iconCss(subscription.medium.mime_type)]"
-                        ></i>
-                        {{ subscription.medium.title }}
-                        <span class="pull-right">
-                            <i v-if="$userId == subscription.owner_id || checkPermission('is_admin')"
-                                v-permission="'medium_delete'"
-                                class="fa fa-trash text-danger"
-                                @click.stop="destroy(subscription)"
-                            ></i>
-                        </span>
-    <!--                    <i class="pull-right fa fa-graduation-cap text-muted"
-                           v-if="subscription.visibility && ($userId == subscription.owner_id)"
-                           v-permission="'artefact_create'"
-                           @click.stop="setArtefact(subscription.medium.id)"
-                        ></i>
-    
-                        <i v-else-if="$userId == subscription.owner_id"
-                           v-permission="'artefact_delete'"
-                           class="pull-right fa fa-trash text-danger"
-                           @click.stop="destroyArtefact(subscription.medium.id)"
-                        ></i>-->
-                        <license
-                            class="pull-right pe-4"
-                            :licenseId="subscription.medium.license_id"
-                        />
-                    </td>
-                </tr>
+    <template v-if="format == 'list'">
+        <div class="d-flex flex-column bg-white border border-top-0 rounded-bottom-2">
+            <div v-if="subscriptions.length === 0"
+                class="text-bold text-center fs-6 p-2"
+            >
+                Keine Medien hinterlegt
+            </div>
 
-                <tr v-if="subscriptions.length === 0">
-                    <td class="text-bold text-center fs-6">
-                        Keine Medien hinterlegt
-                    </td>
-                </tr>
+            <div v-for="(subscription, index) in subscriptions"
+                class="d-flex align-items-center p-2 ps-0 bg-hover-secondary pointer"
+                @click="show(subscription.medium)"
+            >
+                <hr v-if="index > 0" class="m-0">
+                <i class="mx-2" :class="[iconCss(subscription.medium.mime_type)]"></i>
+                <span class="line-clamp">{{ subscription.medium.title }}</span>
+                <button v-if="$userId == subscription.owner_id || checkPermission('is_admin')"
+                    v-permission="'medium_delete'"
+                    class="btn btn-icon mx-2"
+                    @click.stop="destroy(subscription)"
+                >
+                    <i class="fa fa-trash text-danger"></i>
+                </button>
+                <License :licenseId="subscription.medium.license_id"/>
+            </div>
 
-                <tr v-if="url == '/mediumSubscriptions' && (editable || checkPermission('is_admin'))">
-                    <td
-                        v-permission="'medium_create'"
-                        class="py-2 link-muted text-sm pointer"
-                        @click="addMedia()"
-                    >
-                        <i class="fa fa-plus px-2 "></i>
-                        {{ trans('global.medium.add')}}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+            <template v-if="url == '/mediumSubscriptions' && (editable || checkPermission('is_admin'))">
+                <hr class="m-0">
+                <div
+                    v-permission="'medium_create'"
+                    class="d-flex align-items-center p-2 ps-0 bg-hover-secondary pointer"
+                    @click="addMedia()"
+                >
+                    <i class="fa fa-plus mx-2"></i>{{ trans('global.medium.add')}}
+                </div>
+            </template>
+        </div>
+    </template>
 
     <div v-else
         v-for="subscription in subscriptions"
@@ -122,9 +98,9 @@
 </template>
 <script>
 import License from '../uiElements/License.vue';
-import {useGlobalStore} from "../../store/global";
 
 export default {
+    components: { License },
     props: {
         subscription: {
             type: Object,
@@ -142,10 +118,6 @@ export default {
             type: Boolean,
             default: false,
         },
-        medium: {
-            type: Object,
-            default: null,
-        },
         format: {
             type: String,
             default: null,
@@ -158,26 +130,24 @@ export default {
             type: Boolean,
             default: true,
         },
-    },
-    setup() {
-        const globalStore = useGlobalStore();
-        return {
-            globalStore
-        }
+        blacklist: {
+            type: Array,
+            default: () => [],
+        },
     },
     data() {
         return {
             component_id: this.$.uid,
-            subscriptions: {},
-            currentUser: {},
-            currentMedium: null,
+            subscriptions: [],
         }
     },
     methods: {
         loader() {
             axios.get(this.url + '?subscribable_type=' + this.subscribable_type + '&subscribable_id=' + this.subscribable_id)
             .then(response => {
-                this.subscriptions = response.data.message;
+                this.subscriptions = response.data.message.filter(
+                    subscription => !this.blacklist.includes(subscription.medium_id)
+                );
             }).catch(e => {
                 console.log(e);
             });
@@ -215,17 +185,6 @@ export default {
                     return "fa fa-file";
             }
         },
-        setArtefact(medium_id) {
-            axios.post('/artefacts', {
-                subscribable_type: this.subscribable_type,
-                subscribable_id: this.subscribable_id,
-                medium_id: medium_id
-            }).then((response) => {
-                this.loader();
-                alert('Artefakt hinzugefügt!');
-
-            });
-        },
         destroy(subscription) {
             axios.post('/mediumSubscriptions/destroy', {
                 medium_id: subscription.medium_id,
@@ -240,20 +199,10 @@ export default {
                 console.log(e)
             });
         },
-        /*destroyArtefact(medium_id) {
-            axios.post('/artefacts/destroy', {
-                subscribable_type: this.subscribable_type,
-                subscribable_id: this.subscribable_id,
-                medium_id: medium_id
-            })
-            .then((response) => {
-                this.loader();
-            });
-        },*/
     },
     watch: {
         subscribable_id() {
-            this.subscriptions = {};
+            this.subscriptions = [];
             this.loader();
         },
     },
@@ -266,8 +215,5 @@ export default {
             }
         });
     },
-    components: {
-        License,
-    }
 }
 </script>

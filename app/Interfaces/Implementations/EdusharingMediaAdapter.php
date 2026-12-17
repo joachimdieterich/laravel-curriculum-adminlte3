@@ -85,11 +85,10 @@ class EdusharingMediaAdapter implements MediaInterface
             'mime_type'   => $input['mimetype'] ?? 'edusharing',
             'license_id'  => $input['license_id'] ?? 1,
             'public'      => $input['public'] ?? 1,   // default is public --> permission check over edusharing
-
-            'owner_id' => auth()->user()->id,
+            'owner_id'    => auth()->user()->id,
         ]);
 
-        if (($input['subscribable_type'] !== 'null') and ($input['subscribable_id'] !== 'null')) {
+        if ($input['subscribable_type'] !== 'null' && $input['subscribable_id'] !== 'null') {
             $this->createUsage(
                 $medium->id,
                 $input['subscribable_type'],
@@ -99,8 +98,9 @@ class EdusharingMediaAdapter implements MediaInterface
 
             // if a medium was added to a model with a 'medium_id'-column
             if (
-                ! str_ends_with($input['subscribable_type'], 'Create') &&
-                \Schema::hasColumn(app($input['subscribable_type'])->getTable(), 'medium_id')
+                ($input['update_medium_id'] ?? true) // edge-case for media-tab in curricula
+                && ! str_ends_with($input['subscribable_type'], 'Create')
+                && \Schema::hasColumn(app($input['subscribable_type'])->getTable(), 'medium_id')
             ) {
                 // instantly update its value, so the subscription can't end up as a data-corpse
                 $input['subscribable_type']::whereId($input['subscribable_id'])
@@ -112,9 +112,9 @@ class EdusharingMediaAdapter implements MediaInterface
 
         return response()->json(
             MediumSubscription::where([
-                ['medium_id', $medium->id],
-                ['subscribable_type', $input['subscribable_type'] ?? null],
-                ['subscribable_id', $input['subscribable_id'] ?? null],
+                'medium_id'         => $medium->id,
+                'subscribable_type' => $input['subscribable_type'] ?? null,
+                'subscribable_id'   => $input['subscribable_id'] ?? null,
             ])->with('medium')->first(), 201);
     }
 
@@ -359,6 +359,7 @@ class EdusharingMediaAdapter implements MediaInterface
             'city'              => 'sometimes',
             'license_id'        => 'sometimes',
             'public'            => 'sometimes',
+            'update_medium_id'  => 'sometimes|boolean',
         ]);
     }
 }

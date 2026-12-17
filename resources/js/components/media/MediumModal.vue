@@ -301,7 +301,10 @@ export default {
         },
         externalAdd(form) {
             this.postProcess = true;
-            axios.post('/media?repository=edusharing', form)
+            axios.post('/media?repository=edusharing', {
+                ...form,
+                update_medium_id: !this.subscribeSelected, // edge-case for media-tab in curricula
+            })
                 .then((response) => {
                     this.globalStore.setSelectedMedia([response.data]);
                     this.add();

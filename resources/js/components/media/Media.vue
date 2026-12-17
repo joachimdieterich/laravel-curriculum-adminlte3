@@ -8,22 +8,25 @@
                 Keine Medien hinterlegt
             </div>
 
-            <div v-for="(subscription, index) in subscriptions"
-                class="d-flex align-items-center p-2 ps-0 bg-hover-secondary pointer"
-                @click="show(subscription.medium)"
-            >
+            <template v-for="(subscription, index) in subscriptions">
                 <hr v-if="index > 0" class="m-0">
-                <i class="mx-2" :class="[iconCss(subscription.medium.mime_type)]"></i>
-                <span class="line-clamp">{{ subscription.medium.title }}</span>
-                <button v-if="$userId == subscription.owner_id || checkPermission('is_admin')"
-                    v-permission="'medium_delete'"
-                    class="btn btn-icon mx-2"
-                    @click.stop="destroy(subscription)"
+
+                <div
+                    class="d-flex align-items-center p-2 ps-0 bg-hover-secondary pointer"
+                    @click="show(subscription.medium)"
                 >
-                    <i class="fa fa-trash text-danger"></i>
-                </button>
-                <License :licenseId="subscription.medium.license_id"/>
-            </div>
+                    <i class="mx-2" :class="[iconCss(subscription.medium.mime_type)]"></i>
+                    <span class="line-clamp">{{ subscription.medium.title }}</span>
+                    <button v-if="$userId == subscription.owner_id || checkPermission('is_admin')"
+                        v-permission="'medium_delete'"
+                        class="btn btn-icon mx-2"
+                        @click.stop="destroy(subscription)"
+                    >
+                        <i class="fa fa-trash text-danger"></i>
+                    </button>
+                    <License :licenseId="subscription.medium.license_id"/>
+                </div>
+            </template>
 
             <template v-if="url == '/mediumSubscriptions' && (editable || checkPermission('is_admin'))">
                 <hr class="m-0">

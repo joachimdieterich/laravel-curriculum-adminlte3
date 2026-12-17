@@ -16,3 +16,5 @@
     -webkit-hyphens: auto;
     hyphens: auto;
 }
+
+.bg-hover-secondary:hover { background-color: var(--bs-secondary-bg) !important; }
